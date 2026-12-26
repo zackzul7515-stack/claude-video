@@ -180,7 +180,7 @@ const Guides: React.FC = () => (
 export const Vlog: React.FC<{guides: boolean}> = ({guides}) => (
   <AbsoluteFill style={{backgroundColor: '#000'}}>
     {SHOTS.map((s, i) => <Sequence key={s.id} from={s.from} durationInFrames={s.len} premountFor={15}><Shot s={s} i={i} /></Sequence>)}
-    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,.18), transparent 25%, transparent 45%, rgba(0,0,0,.3) 65%, transparent 90%)'}} />
+    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,.18), transparent 25%)'}} />
     {LINES.map((l, i) => {
       const len = Math.round((l.end - l.at) * FPS);
       return <Sequence key={i} from={shot(l.shot).from + Math.round(l.at * FPS)} durationInFrames={len} layout="none"><Caption text={l.text} len={len} up={l.up} /></Sequence>;
