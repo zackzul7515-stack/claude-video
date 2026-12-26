@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, interpolate, spri
 import '@fontsource/anton';
 import '@fontsource-variable/bricolage-grotesque';
 import edl from './edl.json';
+import LEN from './transitions.json';
 import {CHAPTERS, LINES} from './captions';
 
 export const FPS = 30;
@@ -15,31 +16,69 @@ const BODY = '"Bricolage Grotesque Variable"';
 export const SAFE = {left: 100, right: 180, top: 270, bottom: 672};
 const SHADOW = '0 2px 6px rgba(0,0,0,.45), 0 6px 34px rgba(0,0,0,.45)';
 
+type Tr = keyof typeof LEN;
 let acc = 0;
-const SHOTS = edl.map((s) => {
+const SHOTS = edl.map((s, i) => {
   const len = Math.round(s.dur * FPS);
-  const r = {...s, from: acc, len};
+  const tr = s.tr as Tr;
+  const next = (edl[i + 1]?.tr ?? 'none') as Tr;
+  const r = {...s, from: acc, len, tr, next, pre: LEN[tr] / 2, post: LEN[next] / 2};
   acc += len;
   return r;
 });
 export const TOTAL = acc;
 const shot = (id: string) => SHOTS.find((s) => s.id === id)!;
-const CH_STARTS = SHOTS.filter((s, i) => i > 0 && s.ch !== SHOTS[i - 1].ch);
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const out = Easing.bezier(0.16, 1, 0.3, 1);
+const inOut = Easing.bezier(0.7, 0, 0.3, 1);
+
+// ---------- cinematic transitions ----------
+// p runs 0 -> 1 across the overlap of two shots; dir = 1 for the incoming shot, -1 for the outgoing one.
+const look = (tr: Tr, p: number, dir: 1 | -1) => {
+  const e = inOut(p);
+  const speed = Math.sin(Math.PI * p); // blur peaks mid-move
+  const off = dir === 1 ? 1 - e : -e;
+  const base = {x: 0, y: 0, scale: 1, opacity: 1, bx: 0, by: 0, blur: 0};
+  switch (tr) {
+    case 'whipLeft': return {...base, x: off * 100, bx: speed * 60};
+    case 'whipUp': return {...base, y: off * 100, by: speed * 80};
+    case 'whipDown': return {...base, y: -off * 100, by: speed * 80};
+    case 'zoom': return {...base, scale: dir === 1 ? 1 + 0.45 * (1 - e) : 1 + 0.6 * e, blur: speed * 14, opacity: dir === 1 ? interpolate(p, [0.3, 0.7], [0, 1], clamp) : 1};
+    case 'leak':
+    case 'dissolve': return {...base, opacity: dir === 1 ? Easing.inOut(Easing.sin)(p) : 1, scale: dir === 1 ? 1 + 0.03 * (1 - e) : 1 + 0.03 * e};
+    default: return base;
+  }
+};
 
 const Shot: React.FC<{s: (typeof SHOTS)[number]; i: number}> = ({s, i}) => {
   const f = useCurrentFrame();
-  const punch = interpolate(f, [0, 9], [0.05, 0], {...clamp, easing: out});
-  const drift = interpolate(f, [0, s.len], i % 2 ? [0.05, 0.015] : [0.015, 0.05]);
-  const isEnd = s.id === 'e3';
+  const total = s.len + s.pre + s.post;
+  const drift = interpolate(f, [0, total], i % 2 ? [0.05, 0.015] : [0.015, 0.05]);
+  const outAt = total - s.post * 2;
+  const t = f < s.pre * 2 ? look(s.tr, (f + 0.5) / (s.pre * 2), 1) : s.post && f >= outAt ? look(s.next, (f - outAt + 0.5) / (s.post * 2), -1) : look('none', 0, 1);
+  const directional = t.bx > 0.5 || t.by > 0.5;
+  const id = `mb-${s.id}`;
+  const filter = `brightness(1.1)${directional ? ` url(#${id})` : ''}${t.blur > 0.5 ? ` blur(${t.blur}px)` : ''}`;
   return (
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
-      <OffthreadVideo
-        src={staticFile(`clips/${s.id}.mp4`)}
-        volume={(v) => interpolate(v, [0, 4, s.len - (isEnd ? 45 : 4), s.len], [0, 1, 1, 0], clamp)}
-        style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + punch + drift})`, filter: 'brightness(1.1)'}}
-      />
+    <AbsoluteFill style={{opacity: t.opacity, transform: `translate(${t.x}%, ${t.y}%)`}}>
+      {directional ? <svg width={0} height={0} style={{position: 'absolute'}}><filter id={id} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={`${t.bx} ${t.by}`} edgeMode="duplicate" /></filter></svg> : null}
+      <OffthreadVideo muted src={staticFile(`clips/${s.id}.mp4`)}
+        style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${(1 + drift) * t.scale})`, filter}} />
+    </AbsoluteFill>
+  );
+};
+
+// Warm film-burn glow sweeping over the cut
+const LightLeak: React.FC<{len: number; flip: boolean}> = ({len, flip}) => {
+  const f = useCurrentFrame();
+  const p = (f + 0.5) / len;
+  const o = Math.pow(Math.sin(Math.PI * p), 1.3);
+  const x = interpolate(p, [0, 1], flip ? [115, -15] : [-15, 115]);
+  return (
+    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: o}}>
+      <AbsoluteFill style={{background: `radial-gradient(ellipse 75% 60% at ${x}% 32%, rgba(255,196,110,.95), rgba(255,120,40,.6) 42%, transparent 75%)`}} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse 60% 45% at ${100 - x * 0.7}% 78%, rgba(255,90,60,.6), rgba(200,40,60,.25) 50%, transparent 78%)`}} />
+      <AbsoluteFill style={{background: `rgba(255,214,160,${0.28 * o})`}} />
     </AbsoluteFill>
   );
 };
@@ -73,29 +112,10 @@ const Caption: React.FC<{text: string; len: number; up?: number}> = ({text, len,
   );
 };
 
-// ---------- water wipe that hides each chapter cut ----------
-const wave = (y: number, amp: number, ph: number) => {
-  let d = `M0 ${y + Math.sin(ph) * amp}`;
-  for (let x = 40; x <= 1080; x += 40) d += ` L${x} ${y + Math.sin(x / 150 + ph) * amp + Math.sin(x / 67 + ph * 1.7) * amp * 0.35}`;
-  return d;
-};
-export const WIPE = 26;
-const WaterWipe: React.FC = () => {
-  const f = useCurrentFrame();
-  const layer = (delay: number, color: string, amp: number) => {
-    const p = (a: number, b: number) => interpolate(f - delay, [a, b], [2080, -160], {...clamp, easing: Easing.inOut(Easing.quad)});
-    const top = p(0, 13), bot = p(9, 22);
-    if (top >= 2080 && bot >= 2080) return null;
-    const lower = wave(bot, amp, f / 5 + 2).slice(1).split(' L').reverse().join(' L').trim();
-    return <path d={`${wave(top, amp, f / 5)} L${lower} Z`} fill={color} />;
-  };
-  return <svg width={1080} height={1920} style={{position: 'absolute'}}>{layer(0, '#fff', 34)}{layer(1.5, WATER, 40)}{layer(3, DEEP, 44)}</svg>;
-};
-
 // ---------- chapter tag ----------
-const ChapterTag: React.FC<{n: number}> = ({n}) => {
-  const f = useCurrentFrame() - 10;
-  const {title, time} = CHAPTERS[n]!;
+const ChapterTag: React.FC<{id: string}> = ({id}) => {
+  const f = useCurrentFrame() - 6;
+  const {title, time} = CHAPTERS[id];
   const p = interpolate(f, [0, 16], [0, 1], {...clamp, easing: out});
   const x = interpolate(f, [58, 70], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
   return (
@@ -157,7 +177,7 @@ const TitleCard: React.FC<{len: number; end?: boolean}> = ({len, end}) => {
   const sub = interpolate(f, [26, 38], [0, 1], {...clamp, easing: out});
   const black = end ? interpolate(f, [len - 16, len - 2], [0, 1], clamp) : 0;
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{opacity: end ? 1 : interpolate(f, [len - 12, len], [1, 0], clamp)}}>
       <AbsoluteFill style={{background: '#04182B', opacity: dim}} />
       <Sequence from={6} layout="none"><Drops cx={540} cy={740} /></Sequence>
       <div style={{position: 'absolute', left: SAFE.right, right: SAFE.right, top: end ? 500 : 460, textAlign: 'center'}}>
@@ -177,9 +197,11 @@ const Guides: React.FC = () => (
   <div style={{position: 'absolute', left: 60, right: SAFE.right, top: SAFE.top, bottom: SAFE.bottom, border: '4px dashed red'}} />
 );
 
+const FadeIn: React.FC = () => <AbsoluteFill style={{background: '#000', opacity: interpolate(useCurrentFrame(), [0, 14], [1, 0], clamp)}} />;
+
 export const Vlog: React.FC<{guides: boolean}> = ({guides}) => (
   <AbsoluteFill style={{backgroundColor: '#000'}}>
-    {SHOTS.map((s, i) => <Sequence key={s.id} from={s.from} durationInFrames={s.len} premountFor={15}><Shot s={s} i={i} /></Sequence>)}
+    {SHOTS.map((s, i) => <Sequence key={s.id} from={s.from - s.pre} durationInFrames={s.len + s.pre + s.post}><Shot s={s} i={i} /></Sequence>)}
     <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,.18), transparent 25%)'}} />
     {LINES.map((l, i) => {
       const len = Math.round((l.end - l.at) * FPS);
@@ -187,14 +209,12 @@ export const Vlog: React.FC<{guides: boolean}> = ({guides}) => (
     })}
     <Sequence from={shot('title').from} durationInFrames={shot('title').len}><TitleCard len={shot('title').len} /></Sequence>
     <Sequence from={shot('e3').from} durationInFrames={shot('e3').len}><TitleCard len={shot('e3').len} end /></Sequence>
-    <Sequence from={shot('d4').from + 90} durationInFrames={30} layout="none"><Drops cx={620} cy={1000} n={18} r={360} /></Sequence>
-    {CH_STARTS.map((s) => (
-      <React.Fragment key={s.ch}>
-        {CHAPTERS[s.ch] ? <Sequence from={s.from} durationInFrames={84} layout="none"><ChapterTag n={s.ch} /></Sequence> : null}
-        <Sequence from={s.from - 12} durationInFrames={WIPE} layout="none"><WaterWipe /></Sequence>
-        <Sequence from={s.from - 14}><Audio src={staticFile('whoosh.wav')} volume={0.35} /></Sequence>
-      </React.Fragment>
+    {SHOTS.filter((s) => CHAPTERS[s.id]).map((s) => <Sequence key={s.id} from={s.from} durationInFrames={84} layout="none"><ChapterTag id={s.id} /></Sequence>)}
+    {SHOTS.filter((s) => s.tr === 'leak').map((s, i) => (
+      <Sequence key={s.id} from={s.from - 15} durationInFrames={34}><LightLeak len={34} flip={i % 2 === 1} /></Sequence>
     ))}
+    <FadeIn />
+    <Audio src={staticFile('music/reunited.mp3')} volume={(f) => interpolate(f, [TOTAL - 45, TOTAL - 2], [1, 0], clamp)} />
     {guides ? <Guides /> : null}
   </AbsoluteFill>
 );

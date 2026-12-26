@@ -2,10 +2,21 @@
 
 Final video: `out/family-day-vlog.mp4` (1080x1920, 30 fps).
 
+## Music credit (required when you post)
+
+> "Reunited" Kevin MacLeod (incompetech.com)
+> Licensed under Creative Commons: By Attribution 4.0 License
+> http://creativecommons.org/licenses/by/4.0/
+
+The song is 120 BPM, so shot lengths in `edl.json` are multiples of 0.5 s to keep cuts on the beat.
+The drums come in at 38 s. The original camera sound is not used.
+
+
 | To change | Edit |
 |---|---|
 | Caption words and chapter titles | `src/captions.ts` |
-| Shots, cut points, speed | `src/edl.json` |
+| Shots, cut points, speed, transition into each shot (`tr`) | `src/edl.json` |
+| Transition lengths (re-run `prep_clips.py` after) | `src/transitions.json` |
 | Look, motion graphics, safe zone | `src/Vlog.tsx` |
 
 The raw footage and cut clips are not in the repo. To rebuild:
