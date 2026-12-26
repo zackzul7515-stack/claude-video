@@ -161,49 +161,15 @@ const TitleCard: React.FC<{len: number; end?: boolean}> = ({len, end}) => {
       <AbsoluteFill style={{background: '#04182B', opacity: dim}} />
       <Sequence from={6} layout="none"><Drops cx={540} cy={740} /></Sequence>
       <div style={{position: 'absolute', left: SAFE.right, right: SAFE.right, top: end ? 500 : 460, textAlign: 'center'}}>
-        <BigWord text={end ? 'SEE YOU' : 'SPLASH'} delay={5} size={end ? 200 : 244} />
-        <BigWord text={end ? 'NEXT SPLASH' : 'DAY'} delay={13} size={end ? 142 : 244} color={SUN} />
+        <BigWord text={end ? 'UNTIL' : 'FAMILY'} delay={5} size={end ? 200 : 244} />
+        <BigWord text={end ? 'NEXT TIME' : 'DAY'} delay={13} size={end ? 180 : 244} color={SUN} />
         <Squiggle delay={22} w={440} />
         <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 46, lineHeight: 1.3, color: '#fff', textShadow: SHADOW, opacity: sub, transform: `translateY(${(1 - sub) * 24}px)`}}>
-          Monkeys Splash Zone{end ? null : <><br />23 December 2026</>}
+          {end ? null : '23 December 2026'}
         </div>
       </div>
       <AbsoluteFill style={{background: '#000', opacity: black}} />
     </AbsoluteFill>
-  );
-};
-
-// ---------- location pin (arrival) ----------
-const Pin: React.FC<{len: number}> = ({len}) => {
-  const f = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const s = spring({frame: f, fps, config: {damping: 11, stiffness: 140}});
-  const w = interpolate(f, [7, 20], [0, 1], {...clamp, easing: out});
-  const o = interpolate(f, [len - 6, len], [1, 0], clamp);
-  return (
-    <div style={{position: 'absolute', left: SAFE.left, top: 640, display: 'flex', alignItems: 'center', opacity: o}}>
-      <svg width={92} height={112} viewBox="0 0 46 56" style={{transform: `translateY(${(1 - s) * -220}px)`, zIndex: 2}}>
-        <path d="M23 2C11 2 3 11 3 22c0 14 20 32 20 32s20-18 20-32C43 11 35 2 23 2z" fill={SUN} /><circle cx={23} cy={22} r={8} fill={DEEP} />
-      </svg>
-      <div style={{clipPath: `inset(0 ${(1 - w) * 100}% 0 0 round 20px)`, background: DEEP, color: '#fff', borderRadius: 20, padding: '12px 32px 14px', marginLeft: 12, fontFamily: BODY, fontWeight: 800, fontSize: 50}}>Monkeys Canopy</div>
-    </div>
-  );
-};
-
-// ---------- slide counter ----------
-const SlideNo: React.FC<{n: number; len: number}> = ({n, len}) => {
-  const f = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const s = spring({frame: f - 3, fps, config: {damping: 10, stiffness: 170}});
-  const ring = interpolate(f, [3, 24], [0, 1], {...clamp, easing: out});
-  return (
-    <div style={{position: 'absolute', right: SAFE.right, top: SAFE.top + 20, width: 190, height: 190, opacity: interpolate(f, [len - 5, len], [1, 0], clamp), transform: `scale(${s}) rotate(${(1 - s) * -40}deg)`}}>
-      <svg width={190} height={190} style={{position: 'absolute', transform: 'rotate(-90deg)'}}>
-        <circle cx={95} cy={95} r={80} fill={DEEP} />
-        <circle cx={95} cy={95} r={84} fill="none" stroke={SUN} strokeWidth={11} strokeLinecap="round" pathLength={1} strokeDasharray={`${(ring * n) / 3} 1`} />
-      </svg>
-      <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: TITLE, fontSize: 96, color: '#fff'}}>{n}</div>
-    </div>
   );
 };
 
@@ -221,11 +187,6 @@ export const Vlog: React.FC<{guides: boolean}> = ({guides}) => (
     })}
     <Sequence from={shot('title').from} durationInFrames={shot('title').len}><TitleCard len={shot('title').len} /></Sequence>
     <Sequence from={shot('e3').from} durationInFrames={shot('e3').len}><TitleCard len={shot('e3').len} end /></Sequence>
-    <Sequence from={shot('a1').from + 42} durationInFrames={54} layout="none"><Pin len={54} /></Sequence>
-    {(['c2', 'c3', 'c4'] as const).map((id, i) => {
-      const len = shot(id).len + (id === 'c4' ? shot('c5').len : 0);
-      return <Sequence key={id} from={shot(id).from} durationInFrames={len} layout="none"><SlideNo n={i + 1} len={len} /></Sequence>;
-    })}
     <Sequence from={shot('d4').from + 90} durationInFrames={30} layout="none"><Drops cx={620} cy={1000} n={18} r={360} /></Sequence>
     {CH_STARTS.map((s) => (
       <React.Fragment key={s.ch}>
