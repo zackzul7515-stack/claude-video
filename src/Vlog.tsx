@@ -95,7 +95,7 @@ const WaterWipe: React.FC = () => {
 // ---------- chapter tag ----------
 const ChapterTag: React.FC<{n: number}> = ({n}) => {
   const f = useCurrentFrame() - 10;
-  const {title, time} = CHAPTERS[n];
+  const {title, time} = CHAPTERS[n]!;
   const p = interpolate(f, [0, 16], [0, 1], {...clamp, easing: out});
   const x = interpolate(f, [58, 70], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
   return (
@@ -190,7 +190,7 @@ export const Vlog: React.FC<{guides: boolean}> = ({guides}) => (
     <Sequence from={shot('d4').from + 90} durationInFrames={30} layout="none"><Drops cx={620} cy={1000} n={18} r={360} /></Sequence>
     {CH_STARTS.map((s) => (
       <React.Fragment key={s.ch}>
-        <Sequence from={s.from} durationInFrames={84} layout="none"><ChapterTag n={s.ch} /></Sequence>
+        {CHAPTERS[s.ch] ? <Sequence from={s.from} durationInFrames={84} layout="none"><ChapterTag n={s.ch} /></Sequence> : null}
         <Sequence from={s.from - 12} durationInFrames={WIPE} layout="none"><WaterWipe /></Sequence>
         <Sequence from={s.from - 14}><Audio src={staticFile('whoosh.wav')} volume={0.35} /></Sequence>
       </React.Fragment>

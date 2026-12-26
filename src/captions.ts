@@ -4,10 +4,8 @@
 // *word* = accent colour.
 export type Line = {shot: string; at: number; end: number; text: string; up?: number};
 export const LINES: Line[] = [];
-export const CHAPTERS: Record<number, {title: string; time: string}> = {
+// Chapters left out here get the water transition but no title.
+export const CHAPTERS: Partial<Record<number, {title: string; time: string}>> = {
   1: {title: 'We’re here', time: '2:08 PM'},
-  2: {title: 'Little one', time: '2:41 PM'},
   3: {title: 'Slide time', time: '3:11 PM'},
-  4: {title: 'Our turn', time: '4:58 PM'},
-  5: {title: 'One last swim', time: '5:16 PM'},
 };
