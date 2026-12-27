@@ -215,7 +215,6 @@ export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
       <Sequence {...span('hook')}><HookChase /></Sequence>
       <Sequence {...span('kejar')}><Stamp text="KEJAR DIA!" /></Sequence>
       <Sequence {...since('kelate', 'kelantan', 'kelate')}><Stamp text="ORANG KELANTAN!" color={C.green} /></Sequence>
-      <Sequence {...since('cari', 'ni', 'cari')}><Tag>TUAN KEDAI RUPANYA!</Tag></Sequence>
       <Sequence {...since('mana', 'kota', 'strand')}><Tag><Pin />KOTA DAMANSARA</Tag></Sequence>
       <Sequence {...since('mari', 'mari')}><Stamp text="JOM MAKAN!" /></Sequence>
       <Sequence {...span('title')}><Title /></Sequence>
