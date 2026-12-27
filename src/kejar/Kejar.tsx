@@ -31,7 +31,7 @@ const BEAT = 0.44424 * T.fps;
 const onBeat = (n: number) => Math.round(n * BEAT);
 /** Small zoom kick on every beat of the menu song, stronger on the first beat of a bar. */
 const pulse = (f: number) => {
-  const t = f - seg('menu').from;
+  const t = f - seg('title').from;
   const kick = (list: number[], g: number) => {
     const last = list.map((b) => Math.round(b * T.fps)).filter((b) => b <= t).pop();
     return last === undefined ? 0 : g * Math.exp(-(t - last) / 3);
@@ -116,7 +116,8 @@ const Pop: React.FC<{at: number; children: string}> = ({at, children}) => {
 type Label = (typeof labels)['d1'][number];
 const Callout: React.FC<{l: Label; order: number}> = ({l, order}) => {
   const f = useCurrentFrame();
-  const at = l.at + onBeat(1 + order);
+  // short shots bring their labels in twice as fast
+  const at = l.at + onBeat(1 + order * (l.end - l.at < 60 ? 0.5 : 1));
   const p = useIn(at, 13), line = useIn(at + 3, 20);
   const last = l.end - 5;
   if (f < at || f >= l.end) return null;
@@ -183,14 +184,14 @@ const End: React.FC = () => {
   );
 };
 
-/* ---------- music: 640-frame loop, up to the menu; then the supplied song to the end ---------- */
+/* ---------- music: 640-frame loop, up to the title card; then the supplied song to the end ---------- */
 const LOOP = 640;
 const Music: React.FC = () => {
-  const drop = seg('menu').from;
+  const drop = seg('title').from;
   const at = (id: string) => seg(id).from;
   const starts: number[] = [];
   for (let s = drop - LOOP * Math.ceil(drop / LOOP); s < drop; s += LOOP) starts.push(s);
-  const vol = (f: number) => interpolate(f, [0, at('bukan') + 12, at('bukan') + 30, at('title') - 6, at('title') + 6, drop - 12, drop], [0, 0, 0.09, 0.09, 0.42, 0.42, 0], clamp);
+  const vol = (f: number) => interpolate(f, [0, at('bukan') + 12, at('bukan') + 30, drop - 12, drop], [0, 0, 0.09, 0.09, 0], clamp);
   return <>{starts.map((s) => <Sequence key={s} from={s} durationInFrames={Math.min(LOOP, drop - s)}><Audio src={staticFile('music.wav')} volume={(f) => vol(f + s)} /></Sequence>)}
     {/* +1 frame: measured onsets sat about a frame ahead of the cuts */}
     <Sequence from={drop + 1}><Audio src={staticFile('lagu-menu.m4a')} volume={(f) => interpolate(f, [0, 3, T.frames - drop - 45, T.frames - drop - 2], [0, 0.85, 0.85, 0], clamp)} /></Sequence>
