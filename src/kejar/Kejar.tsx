@@ -56,8 +56,7 @@ const Title: React.FC = () => {
   const a = useIn(3, 11), b = useIn(14), c = useIn(22), o = useOut(6);
   return (
     <AbsoluteFill style={{background: `rgba(5,30,20,${0.55 * (1 - o)})`}}>
-      <div style={{...box, top: 560, textAlign: 'center', opacity: 1 - o}}>
-        <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 44, letterSpacing: 14, color: C.yellow, opacity: a}}>FOOD REVIEW</div>
+      <div style={{...box, top: 600, textAlign: 'center', opacity: 1 - o}}>
         <div style={{fontFamily: HEAD, fontSize: 210, lineHeight: 1.08, color: '#fff', transform: `scale(${interpolate(a, [0, 1], [1.6, 1])})`, opacity: Math.min(1, a * 1.5), textShadow: '0 14px 40px rgba(0,0,0,.6)'}}>NASI<br />PAK MAN</div>
         <div style={{height: 12, width: 620 * b, background: C.yellow, margin: '22px auto', borderRadius: 6}} />
         <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 46, color: '#fff', opacity: c, transform: `translateY(${(1 - c) * 30}px)`}}>Masakan Kelantan</div>
