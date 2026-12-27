@@ -41,20 +41,6 @@ const HookChase: React.FC = () => (
     <Sfx n="whoosh" /><Sfx n="stamp" at={7} v={0.35} />
   </div>
 );
-const HookFood: React.FC = () => {
-  const f = useCurrentFrame();
-  return (
-    <>
-      <div style={headline}>
-        <Bar at={0} bg={C.green} fg="#fff" size={78} dir={-1}>Rupanya jumpa</Bar><br />
-        <Bar at={4} bg={C.yellow} fg="#111" size={122} dir={1}>8 menu padu!</Bar>
-      </div>
-      {[0, 18, 36].map((a) => <Sfx key={a} n="whoosh" at={a} v={0.3} />)}
-      {f % 18 < 4 ? <AbsoluteFill style={{background: '#fff', opacity: 0.7 * (1 - (f % 18) / 4)}} /> : null}
-    </>
-  );
-};
-
 /* ---------- story ---------- */
 const Tag: React.FC<{top?: number; children: React.ReactNode}> = ({top = 300, children}) => {
   const a = useIn(), o = useOut(6);
@@ -118,7 +104,7 @@ const Pop: React.FC<{at: number; children: string}> = ({at, children}) => {
 type Label = (typeof labels)['d1'][number];
 const Callout: React.FC<{l: Label; order: number}> = ({l, order}) => {
   const f = useCurrentFrame();
-  const at = l.at + 14 + order * 12;
+  const at = l.at + 14 + order * 16;
   const p = useIn(at, 13), line = useIn(at + 3, 20);
   const last = l.end - 5;
   if (f < at || f >= l.end) return null;
@@ -192,9 +178,24 @@ const Music: React.FC = () => {
   const at = (id: string) => seg(id).from;
   const starts: number[] = [];
   for (let s = drop - LOOP * Math.ceil(drop / LOOP); s < T.frames; s += LOOP) starts.push(s);
-  const vol = (f: number) => interpolate(f, [0, at('flash') - 1, at('flash') + 2, at('open') - 4, at('open') + 4, at('title') - 6, at('title') + 6, T.frames - 30, T.frames - 1], [0.12, 0.12, 0.42, 0.42, 0.09, 0.09, 0.42, 0.42, 0], clamp);
+  const vol = (f: number) => interpolate(f, [0, at('bukan') + 12, at('bukan') + 30, at('title') - 6, at('title') + 6, T.frames - 30, T.frames - 1], [0, 0, 0.09, 0.09, 0.42, 0.42, 0], clamp);
   return <>{starts.map((s) => <Sequence key={s} from={s} durationInFrames={LOOP}><Audio src={staticFile('music.wav')} volume={(f) => vol(f + s)} /></Sequence>)}</>;
 };
+
+/** Tension bed under the chase; its build-up always ends on the boom at `to`. */
+const BED = 120;
+const Tension: React.FC<{from: number; to: number}> = ({from, to}) => (
+  <>
+    <Sequence from={from} durationInFrames={to - from}><Audio src={staticFile('suspense.wav')} startFrom={Math.max(0, BED - (to - from))} volume={(f) => interpolate(f, [0, 5], [0, 0.42], clamp)} /></Sequence>
+    <Sequence from={to}><Audio src={staticFile('boom.wav')} volume={0.5} /></Sequence>
+  </>
+);
+const Suspense: React.FC = () => (
+  <>
+    <Tension from={0} to={seg('hook').end} />
+    <Tension from={wordAt('open', 'eh')} to={seg('bukan').from} />
+  </>
+);
 
 export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
   const f = useCurrentFrame();
@@ -210,8 +211,8 @@ export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
         <div style={{height: '100%', width: `${(f / T.frames) * 100}%`, background: C.yellow}} />
       </div>
       <Music />
+      <Suspense />
       <Sequence {...span('hook')}><HookChase /></Sequence>
-      <Sequence {...span('flash')}><HookFood /></Sequence>
       <Sequence {...span('kejar')}><Stamp text="KEJAR DIA!" /></Sequence>
       <Sequence {...since('kelate', 'kelantan', 'kelate')}><Stamp text="ORANG KELANTAN!" color={C.green} /></Sequence>
       <Sequence {...since('cari', 'ni', 'cari')}><Tag>TUAN KEDAI RUPANYA!</Tag></Sequence>

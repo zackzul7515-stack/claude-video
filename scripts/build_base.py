@@ -45,6 +45,7 @@ if '--align-only' not in sys.argv:
 # ---- audio
 T=np.zeros(int(f0*SR/FPS)+1,np.float32); L=[]
 for s in E['segments']:
+    if s.get('mute'): continue                                            # no original sound at all
     amb=s.get('silent')                                                   # cards get quiet room tone
     src,t0=(E['ambience'],0) if amb else (s['src'],s['in'])
     pcm=sp.run(['ffmpeg','-v','error','-ss',str(t0),'-t',str(s['n']/FPS),'-i',f"{raw}/{src}",'-map','0:a:0','-ac','1','-ar',str(SR),'-af','highpass=f=90,afftdn=nr=10:nf=-45','-f','f32le','-'],check=True,capture_output=True).stdout
