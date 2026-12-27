@@ -170,15 +170,17 @@ const End: React.FC = () => {
   );
 };
 
-/* ---------- music: 640-frame loop, bar 1 lands on the food section ---------- */
+/* ---------- music: 640-frame loop, up to the menu; then the supplied song to the end ---------- */
 const LOOP = 640;
 const Music: React.FC = () => {
   const drop = seg('menu').from;
   const at = (id: string) => seg(id).from;
   const starts: number[] = [];
-  for (let s = drop - LOOP * Math.ceil(drop / LOOP); s < T.frames; s += LOOP) starts.push(s);
-  const vol = (f: number) => interpolate(f, [0, at('bukan') + 12, at('bukan') + 30, at('title') - 6, at('title') + 6, T.frames - 30, T.frames - 1], [0, 0, 0.09, 0.09, 0.42, 0.42, 0], clamp);
-  return <>{starts.map((s) => <Sequence key={s} from={s} durationInFrames={LOOP}><Audio src={staticFile('music.wav')} volume={(f) => vol(f + s)} /></Sequence>)}</>;
+  for (let s = drop - LOOP * Math.ceil(drop / LOOP); s < drop; s += LOOP) starts.push(s);
+  const vol = (f: number) => interpolate(f, [0, at('bukan') + 12, at('bukan') + 30, at('title') - 6, at('title') + 6, drop - 12, drop], [0, 0, 0.09, 0.09, 0.42, 0.42, 0], clamp);
+  return <>{starts.map((s) => <Sequence key={s} from={s} durationInFrames={Math.min(LOOP, drop - s)}><Audio src={staticFile('music.wav')} volume={(f) => vol(f + s)} /></Sequence>)}
+    <Sequence from={drop}><Audio src={staticFile('lagu-menu.m4a')} volume={(f) => interpolate(f, [0, 3, T.frames - drop - 45, T.frames - drop - 2], [0, 0.85, 0.85, 0], clamp)} /></Sequence>
+  </>;
 };
 
 /** Tension bed under the chase; its build-up always ends on the boom at `to`. */
