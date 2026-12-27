@@ -8,6 +8,7 @@ import {Captions} from '../Captions';
 import type {Timeline} from '../data';
 import {Check, Pin, Sfx, Stamp, useIn, useOut} from '../Graphics';
 import {BODY, C, HEAD, SAFE} from '../theme';
+import beats from './beats.json';
 import labels from './labels.json';
 import raw from './timeline.json';
 
@@ -25,6 +26,18 @@ const wordAt = (id: string, w: string, nth = 0) => {
 };
 const span = (a: string, b = a) => ({from: seg(a).from, durationInFrames: seg(b).end - seg(a).from});
 const since = (id: string, w: string, end = id) => ({from: wordAt(id, w), durationInFrames: seg(end).end - wordAt(id, w)});
+/** Length of one beat of the menu song, in frames. */
+const BEAT = 0.44424 * T.fps;
+const onBeat = (n: number) => Math.round(n * BEAT);
+/** Small zoom kick on every beat of the menu song, stronger on the first beat of a bar. */
+const pulse = (f: number) => {
+  const t = f - seg('menu').from;
+  const kick = (list: number[], g: number) => {
+    const last = list.map((b) => Math.round(b * T.fps)).filter((b) => b <= t).pop();
+    return last === undefined ? 0 : g * Math.exp(-(t - last) / 3);
+  };
+  return t < 0 ? 0 : kick(beats.beat, 0.014) + kick(beats.down, 0.02);
+};
 const box: React.CSSProperties = {position: 'absolute', left: 120, width: 840};
 
 /* ---------- hook ---------- */
@@ -103,7 +116,7 @@ const Pop: React.FC<{at: number; children: string}> = ({at, children}) => {
 type Label = (typeof labels)['d1'][number];
 const Callout: React.FC<{l: Label; order: number}> = ({l, order}) => {
   const f = useCurrentFrame();
-  const at = l.at + 14 + order * 16;
+  const at = l.at + onBeat(1 + order);
   const p = useIn(at, 13), line = useIn(at + 3, 20);
   const last = l.end - 5;
   if (f < at || f >= l.end) return null;
@@ -151,21 +164,21 @@ const Row: React.FC<{k: string; t: string; at: number}> = ({k, t, at}) => {
   );
 };
 const End: React.FC = () => {
-  const a = useIn(2), c = useIn(48, 10);
+  const a = useIn(2), c = useIn(onBeat(4), 10);
   return (
     <AbsoluteFill style={{background: 'rgba(5,30,20,.62)'}}>
       <div style={{...box, top: 400}}>
         <div style={{textAlign: 'center', fontFamily: HEAD, fontSize: 128, color: C.yellow, lineHeight: 1.1, transform: `scale(${a})`}}>NASI PAK MAN</div>
         <div style={{background: C.cream, borderRadius: 34, padding: '18px 36px', marginTop: 20, transform: `translateY(${(1 - a) * 200}px)`, opacity: a}}>
-          <Row k="Lokasi" t="Kota Damansara" at={12} />
-          <Row k="Buka" t="Isnin – Ahad" at={22} />
-          <Row k="Masa" t="8 pagi – 5 petang" at={32} />
+          <Row k="Lokasi" t="Kota Damansara" at={onBeat(1)} />
+          <Row k="Buka" t="Isnin – Ahad" at={onBeat(2)} />
+          <Row k="Masa" t="8 pagi – 5 petang" at={onBeat(3)} />
         </div>
         <div style={{textAlign: 'center', marginTop: 36, transform: `scale(${c})`}}>
           <div style={{display: 'inline-block', background: C.red, borderRadius: 26, padding: '14px 40px 22px', fontFamily: HEAD, color: '#fff', fontSize: 62, whiteSpace: 'nowrap', lineHeight: 1.2}}>NOMBOR BERAPA KORANG NAK?<br /><span style={{color: C.yellow}}>KOMEN 1 – 8</span></div>
         </div>
       </div>
-      <Sfx n="whoosh" /><Sfx n="stamp" at={48} v={0.35} />
+      <Sfx n="whoosh" /><Sfx n="stamp" at={onBeat(4)} v={0.35} />
     </AbsoluteFill>
   );
 };
@@ -206,7 +219,7 @@ export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
   const punch = [wordAt('open', 'eh'), wordAt('hambat', 'hambat'), wordAt('kelate', 'hambat')].reduce((a, p) => a + (f >= p ? 0.09 * Math.exp(-(f - p) / 6) : 0), 0);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <AbsoluteFill style={{transform: `scale(${push + punch})`}}><OffthreadVideo src={staticFile('kejar-base.mp4')} /></AbsoluteFill>
+      <AbsoluteFill style={{transform: `scale(${push + punch + pulse(f)})`}}><OffthreadVideo src={staticFile('kejar-base.mp4')} /></AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 60%, rgba(0,0,0,.3) 100%)'}} />
       <div style={{...box, top: 238, height: 8, borderRadius: 4, background: 'rgba(255,255,255,.35)', overflow: 'hidden'}}>
         <div style={{height: '100%', width: `${(f / T.frames) * 100}%`, background: C.yellow}} />

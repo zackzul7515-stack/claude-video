@@ -18,15 +18,15 @@
   {"id": "strand", "src": "IMG_0357.MOV", "in": 28.95, "out": 29.8, "text": "Dekat Strand."},
   {"id": "mari", "src": "IMG_0357.MOV", "in": 49.38, "out": 52.32, "text": "Kita makan! Mari, mari, mari!"},
   {"id": "title", "silent": true, "dur": 3.0, "broll": [{"at": 0, "dur": 1.3, "src": "IMG_8195.MOV", "in": 0.3}, {"at": 1.3, "dur": 0.85, "src": "IMG_8175.MOV", "in": 1.5}, {"at": 2.1667, "dur": 0.8333, "src": "IMG_8176.MOV", "in": 1.0}]},
-  {"id": "menu", "silent": true, "dur": 1.3333333333333333, "broll": [{"at": 0, "dur": 1.3333333333333333, "src": "IMG_8200.MOV", "in": 0.05}], "mute": true},
-  {"id": "d1", "silent": true, "dur": 3.3333, "broll": [{"at": 0.0, "dur": 3.3333, "src": "IMG_8185.MOV", "in": 0, "speed": 0.5}], "mute": true},
-  {"id": "d2", "silent": true, "dur": 3.3333, "broll": [{"at": 0.0, "dur": 3.3333, "src": "IMG_8186.MOV", "in": 0.5, "speed": 0.5}], "mute": true},
-  {"id": "d3", "silent": true, "dur": 4.6667, "broll": [{"at": 0.0, "dur": 2.3333, "src": "Nasi_Fusion.MOV", "in": 0, "speed": 0.5}, {"at": 2.3333, "dur": 2.3333, "src": "IMG_8188.MOV", "in": 0.4, "zoom": 1.2, "cy": 0.65, "speed": 0.5}], "mute": true},
-  {"id": "d4", "silent": true, "dur": 3.3333, "broll": [{"at": 0.0, "dur": 3.3333, "src": "Nasi_lemak.MOV", "in": 0, "speed": 0.5}], "mute": true},
-  {"id": "d5", "silent": true, "dur": 3.3333, "broll": [{"at": 0.0, "dur": 3.3333, "src": "IMG_8189.MOV", "in": 0, "speed": 0.5}], "mute": true},
-  {"id": "d6", "silent": true, "dur": 3.3333, "broll": [{"at": 0.0, "dur": 3.3333, "src": "IMG_8190.MOV", "in": 0, "speed": 0.5}], "mute": true},
-  {"id": "d7", "silent": true, "dur": 3.3333, "broll": [{"at": 0.0, "dur": 3.3333, "src": "IMG_8192.MOV", "in": 0, "speed": 0.5}], "mute": true},
-  {"id": "d8", "silent": true, "dur": 3.3333, "broll": [{"at": 0.0, "dur": 3.3333, "src": "IMG_8187.MOV", "in": 0, "speed": 0.5}], "mute": true},
-  {"id": "end", "silent": true, "dur": 4.5, "broll": [{"at": 0, "dur": 4.5, "src": "IMG_8202.MOV", "in": 0, "speed": 0.56}], "mute": true}
+  {"id": "menu", "silent": true, "dur": 1.6667, "broll": [{"at": 0, "dur": 1.6667, "src": "IMG_8200.MOV", "in": 0.05, "speed": 0.8}], "mute": true},
+  {"id": "d1", "silent": true, "dur": 3.5667, "broll": [{"at": 0.0, "dur": 3.5667, "src": "IMG_8185.MOV", "in": 0, "speed": 0.5}], "mute": true},
+  {"id": "d2", "silent": true, "dur": 3.5667, "broll": [{"at": 0.0, "dur": 3.5667, "src": "IMG_8186.MOV", "in": 0.5, "speed": 0.5}], "mute": true},
+  {"id": "d3", "silent": true, "dur": 4.2, "broll": [{"at": 0, "dur": 2.2, "src": "Nasi_Fusion.MOV", "in": 0, "speed": 0.5}, {"at": 2.2, "dur": 2.0, "src": "IMG_8188.MOV", "in": 0.4, "zoom": 1.2, "cy": 0.65, "speed": 0.5}], "mute": true},
+  {"id": "d4", "silent": true, "dur": 3.5667, "broll": [{"at": 0.0, "dur": 3.5667, "src": "Nasi_lemak.MOV", "in": 0, "speed": 0.5}], "mute": true},
+  {"id": "d5", "silent": true, "dur": 3.5333, "broll": [{"at": 0.0, "dur": 3.5333, "src": "IMG_8189.MOV", "in": 0, "speed": 0.5}], "mute": true},
+  {"id": "d6", "silent": true, "dur": 3.5667, "broll": [{"at": 0.0, "dur": 3.5667, "src": "IMG_8190.MOV", "in": 0, "speed": 0.5}], "mute": true},
+  {"id": "d7", "silent": true, "dur": 3.5667, "broll": [{"at": 0.0, "dur": 3.5667, "src": "IMG_8192.MOV", "in": 0, "speed": 0.5}], "mute": true},
+  {"id": "d8", "silent": true, "dur": 3.5333, "broll": [{"at": 0.0, "dur": 3.5333, "src": "IMG_8187.MOV", "in": 0, "speed": 0.5}], "mute": true},
+  {"id": "end", "silent": true, "dur": 4.4333, "broll": [{"at": 0, "dur": 4.4333, "src": "IMG_8202.MOV", "in": 0, "speed": 0.56}], "mute": true}
  ]
 }
