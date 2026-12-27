@@ -212,6 +212,8 @@ export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
       </div>
       <Music />
       <Suspense />
+      {/* reaction sound in the short gap right after "Hambat?" */}
+      <Sequence from={seg('kelate').from + 15}><Audio src={staticFile('arkk.wav')} volume={0.85} /></Sequence>
       <Sequence {...span('hook')}><HookChase /></Sequence>
       <Sequence {...span('kejar')}><Stamp text="KEJAR DIA!" /></Sequence>
       <Sequence {...since('kelate', 'kelantan', 'kelate')}><Stamp text="ORANG KELANTAN!" color={C.green} /></Sequence>
