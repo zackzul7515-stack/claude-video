@@ -8,7 +8,6 @@ import {Captions} from '../Captions';
 import type {Timeline} from '../data';
 import {Check, Pin, Sfx, Stamp, useIn, useOut} from '../Graphics';
 import {BODY, C, HEAD, SAFE} from '../theme';
-import beats from './beats.json';
 import labels from './labels.json';
 import raw from './timeline.json';
 
@@ -29,15 +28,6 @@ const since = (id: string, w: string, end = id) => ({from: wordAt(id, w), durati
 /** Length of one beat of the menu song, in frames. */
 const BEAT = 0.44424 * T.fps;
 const onBeat = (n: number) => Math.round(n * BEAT);
-/** Small zoom kick on every beat of the menu song, stronger on the first beat of a bar. */
-const pulse = (f: number) => {
-  const t = f - seg('title').from;
-  const kick = (list: number[], g: number) => {
-    const last = list.map((b) => Math.round(b * T.fps)).filter((b) => b <= t).pop();
-    return last === undefined ? 0 : g * Math.exp(-(t - last) / 3);
-  };
-  return t < 0 ? 0 : kick(beats.beat, 0.014) + kick(beats.down, 0.02);
-};
 const box: React.CSSProperties = {position: 'absolute', left: 120, width: 840};
 
 /* ---------- hook ---------- */
@@ -221,7 +211,7 @@ export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
   const punch = [wordAt('open', 'eh'), wordAt('hambat', 'hambat'), wordAt('kelate', 'hambat')].reduce((a, p) => a + (f >= p ? 0.09 * Math.exp(-(f - p) / 6) : 0), 0);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <AbsoluteFill style={{transform: `scale(${push + punch + pulse(f)})`}}><OffthreadVideo src={staticFile('kejar-base.mp4')} /></AbsoluteFill>
+      <AbsoluteFill style={{transform: `scale(${push + punch})`}}><OffthreadVideo src={staticFile('kejar-base.mp4')} /></AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 60%, rgba(0,0,0,.3) 100%)'}} />
       <div style={{...box, top: 238, height: 8, borderRadius: 4, background: 'rgba(255,255,255,.35)', overflow: 'hidden'}}>
         <div style={{height: '100%', width: `${(f / T.frames) * 100}%`, background: C.yellow}} />
