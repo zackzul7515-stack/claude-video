@@ -1,15 +1,19 @@
-import React from 'react';
+import React, {useMemo} from 'react';
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {timeline, Word, seg} from './data';
+import {timeline as defaultTimeline, Timeline, Word} from './data';
 import {BODY, C} from './theme';
 
 type Page = {words: Word[]; start: number; end: number};
 const MAX_CHARS = 16;
-const pages: Page[] = (() => {
+const paginate = (timeline: Timeline): Page[] => {
+  const segEnd = (id: string) => {
+    const s = timeline.segments.find((x) => x.id === id)!;
+    return s.from_ + s.dur;
+  };
   const out: Page[] = [];
   let cur: Word[] = [];
   const flush = () => {
-    if (cur.length) out.push({words: cur, start: cur[0].s, end: seg(cur[0].seg).end / timeline.fps});
+    if (cur.length) out.push({words: cur, start: cur[0].s, end: segEnd(cur[0].seg) / timeline.fps});
     cur = [];
   };
   for (const w of timeline.words) {
@@ -22,9 +26,10 @@ const pages: Page[] = (() => {
     if (out[i + 1]) p.end = Math.min(p.end, out[i + 1].start);
   });
   return out;
-})();
+};
 
-export const Captions: React.FC = () => {
+export const Captions: React.FC<{timeline?: Timeline}> = ({timeline = defaultTimeline}) => {
+  const pages = useMemo(() => paginate(timeline), [timeline]);
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const page = pages.find((p) => frame >= Math.round(p.start * fps) && frame < Math.round(p.end * fps));

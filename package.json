@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4"
+    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4",
+    "render:kejar": "remotion render src/index.ts Kejar out/nasi-pakman-kejar.mp4 --crf 20"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.0",

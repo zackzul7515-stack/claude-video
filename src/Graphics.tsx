@@ -4,23 +4,23 @@ import {seg, timeline, wordAt} from './data';
 import {BODY, C, HEAD} from './theme';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const useIn = (delay = 0, damping = 14) => {
+export const useIn = (delay = 0, damping = 14) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   return spring({frame: f - delay, fps, config: {damping, stiffness: 190, mass: 0.7}});
 };
-const useOut = (n = 8) => {
+export const useOut = (n = 8) => {
   const f = useCurrentFrame();
   const {durationInFrames: d} = useVideoConfig();
   return interpolate(f, [d - n, d - 1], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
 };
-const Sfx: React.FC<{n: string; v?: number; at?: number}> = ({n, v = 0.25, at = 0}) => (
+export const Sfx: React.FC<{n: string; v?: number; at?: number}> = ({n, v = 0.25, at = 0}) => (
   <Sequence from={at}><Audio src={staticFile(`${n}.wav`)} volume={v} /></Sequence>
 );
-const Check: React.FC<{size?: number; color?: string}> = ({size = 40, color = '#fff'}) => (
+export const Check: React.FC<{size?: number; color?: string}> = ({size = 40, color = '#fff'}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round"><path d="M4 13l5 5L20 6" /></svg>
 );
-const Pin: React.FC = () => (
+export const Pin: React.FC = () => (
   <svg width={64} height={64} viewBox="0 0 24 24" fill={C.red}><path d="M12 1a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" /></svg>
 );
 
@@ -79,7 +79,7 @@ const Dish: React.FC<{no: number; name: string; sub: string}> = ({no, name, sub}
   );
 };
 
-const Stamp: React.FC<{text: string; top?: number; color?: string}> = ({text, top = 300, color = C.red}) => {
+export const Stamp: React.FC<{text: string; top?: number; color?: string}> = ({text, top = 300, color = C.red}) => {
   const f = useCurrentFrame();
   const a = useIn(0, 12), o = useOut(6);
   const shake = f < 9 ? Math.sin(f * 3) * (9 - f) : 0;

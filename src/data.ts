@@ -1,6 +1,7 @@
 import raw from './timeline.json';
 export type Word = {t: string; s: number; e: number; seg: string};
-export const timeline = raw as {fps: number; frames: number; words: Word[]; segments: {id: string; from_: number; dur: number}[]};
+export type Timeline = {fps: number; frames: number; words: Word[]; segments: {id: string; from_: number; dur: number}[]};
+export const timeline = raw as Timeline;
 export const seg = (id: string) => {
   const s = timeline.segments.find((x) => x.id === id);
   if (!s) throw new Error(`Unknown segment ${id}`);

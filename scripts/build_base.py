@@ -1,10 +1,13 @@
 """Build public/base.mp4 + src/timeline.json from the raw clips and edit/edit.json.
-usage: build_base.py RAW_DIR WORK_DIR [--align-only]"""
+usage: build_base.py RAW_DIR WORK_DIR [--align-only | --no-align] [--edit kejar]
+--edit NAME reads edit/NAME.json and writes public/NAME-base.mp4 + src/NAME/timeline.json."""
 import hashlib,json,os,subprocess as sp,sys,wave
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 raw,work=sys.argv[1:3]; os.makedirs(work,exist_ok=True)
-E=json.load(open('edit/edit.json')); FPS=E['fps']; SR=48000
+name=sys.argv[sys.argv.index('--edit')+1] if '--edit' in sys.argv else None
+EDIT,BASE,TL=(f'edit/{name}.json',f'public/{name}-base.mp4',f'src/{name}/timeline.json') if name else ('edit/edit.json','public/base.mp4','src/timeline.json')
+E=json.load(open(EDIT)); FPS=E['fps']; SR=48000
 TM="zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=mobius:param=0.4:desat=0,zscale=t=bt709:m=bt709:r=tv,eq=saturation=0.92,format=yuv420p"
 def ff(*a): sp.run(['ffmpeg','-v','error','-y',*map(str,a)],check=True)
 # ---- timeline in whole frames
@@ -22,6 +25,7 @@ for s in E['segments']:
         if b: pieces.append(dict(src=b['src'],t=b['in'],n=e-a,z=b,sp=b.get('speed',1)))
         c=e
     tl.append(dict(id=s['id'],from_=f0,dur=n)); f0+=n
+assert sum(p['n'] for p in pieces)==f0,'B-roll pieces overlap: check at/dur in the edit file'
 # ---- video
 def cut(i,p):
     key=hashlib.md5(json.dumps([p['src'],p['t'],p['n'],p['sp'],p['z'].get('zoom'),p['z'].get('cx'),p['z'].get('cy'),TM]).encode()).hexdigest()[:12]
@@ -52,7 +56,8 @@ def wav(p,x):
     w=wave.open(p,'wb'); w.setparams((1,2,SR,0,'NONE','')); w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes()); w.close()
 wav(f'{work}/voice.wav',T/max(1,abs(T).max()))
 if '--align-only' not in sys.argv:
-    ff('-f','concat','-safe',0,'-i',f'{work}/list.txt','-i',f'{work}/voice.wav','-c:v','copy','-af','acompressor=threshold=-20dB:ratio=3:attack=5:release=120,loudnorm=I=-15:TP=-1.5:LRA=9','-ar',SR,'-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart','public/base.mp4')
+    ff('-f','concat','-safe',0,'-i',f'{work}/list.txt','-i',f'{work}/voice.wav','-c:v','copy','-af','acompressor=threshold=-20dB:ratio=3:attack=5:release=120,loudnorm=I=-15:TP=-1.5:LRA=9','-ar',SR,'-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',BASE)
+if '--no-align' in sys.argv: sys.exit()
 # ---- word timing: force-align the corrected text to the audio with Whisper
 from faster_whisper import WhisperModel
 from faster_whisper.tokenizer import Tokenizer
@@ -78,5 +83,5 @@ for s in E['segments']:
         if j>int(w['s']*20) and j/20<lim: w['s']=j/20
         w.update(s=round(s['f0']/FPS+w['s'],3),e=round(s['f0']/FPS+min(w['e'],s['n']/FPS),3),seg=s['id'])
     words+=ws; print(s['id'],' '.join(f"{w['t']}@{w['s']-s['f0']/FPS:.2f}" for w in ws),flush=True)
-json.dump(dict(fps=FPS,frames=f0,segments=[dict(id=t['id'],from_=t['from_'],dur=t['dur']) for t in tl],words=words),open('src/timeline.json','w'),ensure_ascii=False,indent=1)
+json.dump(dict(fps=FPS,frames=f0,segments=[dict(id=t['id'],from_=t['from_'],dur=t['dur']) for t in tl],words=words),open(TL,'w'),ensure_ascii=False,indent=1)
 print('frames',f0,f0/FPS,'s')
