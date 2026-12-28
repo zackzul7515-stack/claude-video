@@ -3,10 +3,14 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4"
+    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4",
+    "render:carta": "remotion render src/index.ts Carta out/carta-citra-budaya.mp4",
+    "poster:carta": "remotion still src/index.ts CartaPoster out/carta-citra-budaya.png --scale=2"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.0",
+    "@fontsource/cinzel": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.1",
     "@fontsource/montserrat": "^6.0.0",
     "@remotion/cli": "^4.0.551",
     "@types/react": "^19.3.4",

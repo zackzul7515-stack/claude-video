@@ -22,3 +22,12 @@ Python needs `faster-whisper` and `numpy`; ffmpeg needs `zscale`.
 
 All text stays inside x 120–960, y 235–1440, clear of the TikTok and Instagram Reels interface.
 The `ReviewGuides` composition draws that box on screen (`npm run studio`).
+
+# Carta Organisasi – Persatuan Citra Budaya Kelantan
+
+Video: `renders/carta-citra-budaya.mp4` (1080x1920, 30 fps, 60 s). Poster: `renders/carta-citra-budaya.png` (2160x3840).
+
+- **Names, roles, lines, order:** `src/carta/data.ts`. **Look and chart layout:** `src/carta/Carta.tsx`.
+- **Photos and logo:** cut-outs in `public/carta/`.
+- **Music:** original, made by `scripts/make_carta_music.py` (its reveal timing follows the bars in `data.ts`).
+- **Render:** `npm run render:carta` and `npm run poster:carta`.
