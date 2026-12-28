@@ -125,11 +125,9 @@ const TAGS: {name: string; a: number; b: number; side: 'l' | 'r'}[] = [
   {name: 'ABE', a: 200.3, b: 204.0, side: 'r'},
 ];
 
-export const MusicVideo: React.FC<{guides: boolean; base: string}> = ({guides, base}) => (
-  <AbsoluteFill style={{background: '#000'}}>
-    <Footage base={base} />
-    <Film />
-    <Transitions />
+/* every on-screen word; off by default, set the `text` prop to bring it back */
+const Words: React.FC = () => (
+  <>
     {SPLITS.map((s, i) => (
       <Sequence key={s.f} from={s.f} durationInFrames={s.n}><Round n={i + 1} dur={s.n} /></Sequence>
     ))}
@@ -140,8 +138,17 @@ export const MusicVideo: React.FC<{guides: boolean; base: string}> = ({guides, b
     {/* only sung lines that independent Whisper passes agree on */}
     <S a={8.7} b={12.4}><Lyric from={at(8.7)} end={12.4} y={1085} words={[{t: 'ADIK NAK TAHU', at: 8.78, size: 116}, {t: 'CERITA!', at: 10.5, size: 164}]} /></S>
     <S a={70.4} b={74.6}><Lyric from={at(70.4)} end={74.6} y={1065} words={[{t: 'JANGE', at: 70.5, size: 104}, {t: 'JANGE', at: 71.2, size: 118}, {t: 'JANGE!', at: 72.2, size: 140}]} /></S>
+  </>
+);
+
+export const MusicVideo: React.FC<{guides: boolean; base: string; text: boolean}> = ({guides, base, text}) => (
+  <AbsoluteFill style={{background: '#000'}}>
+    <Footage base={base} />
+    <Film />
+    <Transitions />
+    {text ? <Words /> : null}
     <Graphics />
-    <Sequence from={END} durationInFrames={tl.frames - END}><EndCard dur={tl.frames - END} /></Sequence>
+    <Sequence from={END} durationInFrames={tl.frames - END}><EndCard text={text} dur={tl.frames - END} /></Sequence>
     {guides ? <div style={{position: 'absolute', left: SAFE.x0, top: SAFE.y0, width: SAFE.x1 - SAFE.x0, height: SAFE.y1 - SAFE.y0, outline: '4px dashed cyan', fontFamily: HEAD}} /> : null}
   </AbsoluteFill>
 );
@@ -172,12 +179,12 @@ const Graphics: React.FC = () => (
   </>
 );
 
-const EndCard: React.FC<{dur: number}> = ({dur}) => {
+const EndCard: React.FC<{dur: number; text: boolean}> = ({dur, text}) => {
   const f = useCurrentFrame();
   return (
     <>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(6,40,42,.15), rgba(6,40,42,.75))', opacity: interpolate(f, [0, 10], [0, 1], cl)}} />
-      <Title end dur={dur + 20} y={760} />
+      {text ? <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(6,40,42,.15), rgba(6,40,42,.75))', opacity: interpolate(f, [0, 10], [0, 1], cl)}} /> : null}
+      {text ? <Title end dur={dur + 20} y={760} /> : null}
       <AbsoluteFill style={{background: '#000', opacity: interpolate(f, [dur - 12, dur - 1], [0, 1], cl)}} />
     </>
   );
