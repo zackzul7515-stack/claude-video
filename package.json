@@ -4,7 +4,8 @@
   "scripts": {
     "studio": "remotion studio",
     "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4",
-    "render:mv": "remotion render src/index.ts MusicVideo out/duson-music-video.mp4 --crf 17"
+    "render:mv": "remotion render src/index.ts MusicVideo out/duson-music-video.mp4 --crf 17",
+    "render:mv4k": "remotion render src/index.ts MusicVideo4K out/duson-music-video-4k.mp4 --scale 2 --crf 17"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.0",

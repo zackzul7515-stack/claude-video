@@ -20,7 +20,7 @@ const fxOf = (i: number): Fx => {
   return (['none', 'none', 'leak', 'none', 'glitch', 'none', 'leak', 'none'] as Fx[])[i % 8];
 };
 
-const Footage: React.FC = () => {
+const Footage: React.FC<{base: string}> = ({base}) => {
   const f = useCurrentFrame();
   const i = shotAt(f);
   const s = tl.shots[i];
@@ -29,7 +29,7 @@ const Footage: React.FC = () => {
   const split = Array.isArray(s.cam);
   const drift = interpolate(k, [0, s.n], i % 2 ? [1, 1.05] : [1.05, 1]);
   const scale = split ? 1 : drift; // slow continuous push only, nothing on the beat
-  const src = staticFile('duson-base.mp4');
+  const src = staticFile(base);
   const gl = fx === 'glitch' && k < 5;
   return (
     <AbsoluteFill style={{transform: `scale(${scale})`}}>
@@ -125,9 +125,9 @@ const TAGS: {name: string; a: number; b: number; side: 'l' | 'r'}[] = [
   {name: 'ABE', a: 200.3, b: 204.0, side: 'r'},
 ];
 
-export const MusicVideo: React.FC<{guides: boolean}> = ({guides}) => (
+export const MusicVideo: React.FC<{guides: boolean; base: string}> = ({guides, base}) => (
   <AbsoluteFill style={{background: '#000'}}>
-    <Footage />
+    <Footage base={base} />
     <Film />
     <Transitions />
     {SPLITS.map((s, i) => (

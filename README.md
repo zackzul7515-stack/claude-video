@@ -41,4 +41,6 @@ every clip is locked to the song's clock and cut on the beat (95.3 BPM).
 | `src/mv/` | Remotion graphics. Title, singer tags and on-screen lyrics are at the bottom half of `MusicVideo.tsx` |
 
 Rebuild: `python3 scripts/build_mv.py RAW_DIR WORK_DIR && npm run render:mv`.
+4K (2160x3840): `python3 scripts/build_mv.py RAW_DIR WORK_DIR_4K --4k && npm run render:mv4k`. Needs `opencv-python-headless` for the slow motion (`scripts/slowmo.py`).
+The finished 4K file, `renders/duson-music-video-4k.mp4`, is stored with Git LFS: run `git lfs pull` after cloning.
 `MusicVideoGuides` shows the safe-zone box (x 120–960, y 250–1440).
