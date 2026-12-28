@@ -34,7 +34,7 @@ every clip is locked to the song's clock and cut on the beat (95.3 BPM).
 
 | Path | What it is |
 | --- | --- |
-| `edit/duson-mv/edit.json` | Clip offsets (`cams`), shots in beats (`b0`/`b1`), punch-ins (`z`, `cx`, `cy`), which take supplies the sound |
+| `edit/duson-mv/edit.json` | Clip offsets (`cams`), shots in beats (`b0`/`b1`), punch-ins (`z`, `cx`, `cy`), slow motion (`speed`, only for shots where nobody is singing to camera), which take supplies the sound |
 | `edit/duson-mv/teal-orange.cube` | The colour grade (iPhone HLG → finished look), made by `scripts/make_lut.py` |
 | `edit/duson-mv/transcripts/` | Raw Whisper large-v3 output from isolated vocals. Kelantanese singing: treat as a rough guide, not as lyrics |
 | `scripts/build_mv.py` | Cuts, grade and sound → `public/duson-base.mp4` + `src/mv/timeline.json` |

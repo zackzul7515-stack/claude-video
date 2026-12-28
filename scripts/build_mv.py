@@ -29,11 +29,13 @@ def cut(p):
     if os.path.exists(dst): return dst
     cams=h['cam'] if isinstance(h['cam'],list) else [h['cam']]; inp=[]; g=''
     for i,c in enumerate(cams):
-        ss,spd=E['broll'].get(c,(t-E['cams'].get(c,0),1)); inp+=['-ss',f'{max(0,ss):.3f}','-t',f'{n/F*spd+.3:.3f}','-i',f'{raw}/IMG_{c}.MOV']
+        ss,spd=E['broll'].get(c) or (t-E['cams'].get(c,0)+n/F*(1-h.get('speed',1))/2,h.get('speed',1))   # slow motion stays centred on the synced moment
+        smooth=f"minterpolate=fps={F}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1" if spd<1 and c not in E.get('native60',[]) else f"fps={F}"
+        inp+=['-ss',f'{max(0,ss):.3f}','-t',f'{n/F*spd+.5:.3f}','-i',f'{raw}/IMG_{c}.MOV']
         z=h.get('z',1); cx,cy=h.get('cx',.5),h.get('cy',.5)
-        if len(cams)==2: v=f"crop=iw:iw*952/1080:0:(ih-iw*952/1080)*{h.get('sy',[.55,.55])[i]},scale=1080:952:flags=lanczos"
+        if len(cams)==2: q=h.get('sz',[1,1])[i]; v=f"crop=iw/{q}:iw/{q}*952/1080:(iw-iw/{q})*{h.get('sx',[.5,.5])[i]}:(ih-iw/{q}*952/1080)*{h.get('sy',[.55,.55])[i]},scale=1080:952:flags=lanczos"
         else: v=f"crop=trunc(iw/{z}/2)*2:trunc(ih/{z}/2)*2:(iw-iw/{z})*{cx}:(ih-ih/{z})*{cy},scale=1080:1920:flags=lanczos"
-        g+=f"[{i}:v]setpts=(PTS-STARTPTS)/{spd},fps={F},{v},{GR},tpad=stop=-1:stop_mode=clone[v{i}];"
+        g+=f"[{i}:v]setpts=(PTS-STARTPTS)/{spd},{v},{smooth},{GR},tpad=stop=-1:stop_mode=clone[v{i}];"
     g+="[v0]pad=1080:968:0:0:0xF4EBDD[p];[p][v1]vstack[v]" if len(cams)==2 else "[v0]null[v]"
     run(*inp,'-filter_complex',g,'-map','[v]','-frames:v',n,'-an','-r',F,'-c:v','libx264','-preset','veryfast','-crf',14,'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',dst+'.tmp.mp4')
     os.replace(dst+'.tmp.mp4',dst); return dst

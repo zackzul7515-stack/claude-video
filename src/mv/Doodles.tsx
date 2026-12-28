@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
-import {K, pulse, rnd} from './lib';
+import {K, rnd} from './lib';
 
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const PATHS = {
@@ -18,7 +18,7 @@ export const Doodle: React.FC<{kind: keyof typeof PATHS; x: number; y: number; s
   const draw = interpolate(f, [0, 8], [1, 0], cl);
   const o = interpolate(f, [dur - 4, dur], [1, 0], cl);
   return (
-    <svg viewBox="-30 -30 210 210" width={210 * s} height={210 * s} style={{position: 'absolute', left: x, top: y, overflow: 'visible', opacity: o, transform: `rotate(${rot + (rnd(b) - 0.5) * 7}deg) translate(${(rnd(b + 1) - 0.5) * 7}px, ${(rnd(b + 2) - 0.5) * 7}px) scale(${1 + pulse(f) * 0.08})`}}>
+    <svg viewBox="-30 -30 210 210" width={210 * s} height={210 * s} style={{position: 'absolute', left: x, top: y, overflow: 'visible', opacity: o, transform: `rotate(${rot + (rnd(b) - 0.5) * 7}deg) translate(${(rnd(b + 1) - 0.5) * 7}px, ${(rnd(b + 2) - 0.5) * 7}px)`}}>
       {[K.ink, color].map((c, k) =>
         PATHS[kind].map((d, i) => <path key={`${k}${i}`} d={d} pathLength={1} strokeDasharray="1" strokeDashoffset={draw} fill="none" stroke={c} strokeWidth={k ? 10 : 20} strokeLinecap="round" strokeLinejoin="round" />),
       )}

@@ -4,7 +4,7 @@ import '@fontsource/yellowtail/400.css';
 import {AbsoluteFill, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Doodle, SpeedLines} from './Doodles';
 import {Fire, Script, Tag} from './Text';
-import {HEAD, K, SAFE, at, beat, pulse, rnd, tl} from './lib';
+import {HEAD, K, SAFE, at, rnd, tl} from './lib';
 
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const shotAt = (f: number) => tl.shots.reduce((a, s, i) => (f >= s.f ? i : a), 0);
@@ -12,12 +12,12 @@ const SPLITS = tl.shots.filter((s) => Array.isArray(s.cam));
 const END = at(231.6);
 
 /* transition style per cut: every 4th is loud, the rest stay clean so the performance reads */
-type Fx = 'none' | 'flash' | 'leak' | 'whip' | 'glitch';
+type Fx = 'none' | 'flash' | 'leak' | 'glitch';
 const fxOf = (i: number): Fx => {
   if (i === 0) return 'none';
   const s = tl.shots[i];
   if (Array.isArray(s.cam) || s.sec !== tl.shots[i - 1].sec) return 'flash';
-  return (['whip', 'none', 'leak', 'none', 'glitch', 'none', 'leak', 'none'] as Fx[])[i % 8];
+  return (['none', 'none', 'leak', 'none', 'glitch', 'none', 'leak', 'none'] as Fx[])[i % 8];
 };
 
 const Footage: React.FC = () => {
@@ -28,13 +28,11 @@ const Footage: React.FC = () => {
   const fx = fxOf(i);
   const split = Array.isArray(s.cam);
   const drift = interpolate(k, [0, s.n], i % 2 ? [1, 1.05] : [1.05, 1]);
-  const down = beat(f).i % 4 === 0 ? 0.03 : 0.012;
-  const whip = fx === 'whip' ? Math.exp(-k / 1.8) : 0;
-  const scale = (split ? 1 : drift) + (split ? 0 : pulse(f, 4) * down) + whip * 0.26;
+  const scale = split ? 1 : drift; // slow continuous push only, nothing on the beat
   const src = staticFile('duson-base.mp4');
   const gl = fx === 'glitch' && k < 5;
   return (
-    <AbsoluteFill style={{transform: `scale(${scale}) translateX(${whip * (i % 2 ? 90 : -90)}px)`, filter: whip > 0.05 ? `blur(${whip * 14}px)` : undefined}}>
+    <AbsoluteFill style={{transform: `scale(${scale})`}}>
       <OffthreadVideo src={src} />
       {gl
         ? [0, 1, 2, 3].map((n) => {
