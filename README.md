@@ -29,7 +29,7 @@ Composition `Citra` (1080x1920, 30 fps), code in `src/citra/`. This repository i
 members' photos, the voice-over and the finished video are kept out of git (`public/citra/`, `renders/citra-*`).
 
 1. `python3 scripts/citra_cutout.py POSTER_DIR CUT_DIR fadil=a.png poyie=b.png ...` (needs `rembg[cpu]`, `scipy`)
-2. `python3 scripts/citra_assets.py CUT_DIR whisper.json voice.mp3` (Whisper JSON with word timestamps)
+2. `python3 scripts/citra_assets.py CUT_DIR whisper.json voice.mp3` (Whisper JSON with word timestamps; put the official logo in CUT_DIR as `logo_src.jpg`)
 3. `node scripts/citra_songket.cjs`
 4. `npx remotion render src/index.ts Citra renders/citra-pengenalan.mp4`
 

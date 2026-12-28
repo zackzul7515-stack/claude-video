@@ -15,4 +15,3 @@ for a in sys.argv[3:]:
     # sharpen the matte a touch to kill the glow fringe
     al=np.clip((r[...,3].astype(float)-40)/(215-40),0,1)*255; r[...,3]=al.astype('uint8')
     Image.fromarray(r).save(f'{O}/{n}_{side}.png')
-  if n=='fadil': im.crop((455,4,825,168)).resize((1110,492),Image.LANCZOS).save(f'{O}/logo_raw.png')

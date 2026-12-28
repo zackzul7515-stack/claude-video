@@ -146,7 +146,7 @@ const MemberScene: React.FC<{m: Member}> = ({m}) => {
         <Person id={m.id} side={front ? 'f' : 'b'} w={840} style={{left: front ? 116 : 120, top: 385, transform: `scaleX(${turn})`, transformOrigin: '48% 50%', filter: front ? undefined : 'brightness(.62) contrast(1.1)'}} />
       </AbsoluteFill>
       <Floor soft />
-      <Center top={238}><Logo w={270} /></Center>
+      <Center top={238}><Logo w={360} /></Center>
       {front && (
         <Center top={1000}>
           <div style={{transform: `scale(${r})`}}><Pill>{m.role}</Pill></div>
@@ -191,7 +191,7 @@ const Opening: React.FC = () => {
       <Background heat={t > 13.2 ? 1 : 0.2} />
       {t < 3.4 && <>
         <Burst at={0.02} y={800} />
-        <Center top={520}><Logo w={860} style={{transform: `scale(${1.25 - 0.25 * pop(t + 0.12, 0) + t * 0.012})`}} />
+        <Center top={520}><Logo w={920} style={{transform: `scale(${1.25 - 0.25 * pop(t + 0.12, 0) + t * 0.012})`}} />
           <div style={{height: 50}} />
           <Pill size={48}>PENGENALAN</Pill>
           <div style={{transform: `scale(${pop(t, 0.42)})`}}><Gold size={150}>JAWATANKUASA</Gold></div>
@@ -209,14 +209,14 @@ const Opening: React.FC = () => {
         </Center>
         <Flash at={cur[0]} s={0.4} />
       </>}
-      {t >= 9 && t < 13.2 && <><Group side="b" at={9} dim={0.75} top={400} /><Floor /><Center top={238}><Logo w={270} /></Center></>}
+      {t >= 9 && t < 13.2 && <><Group side="b" at={9} dim={0.75} top={400} /><Floor /><Center top={238}><Logo w={360} /></Center></>}
       {t >= 13.2 && <>
         <Group side="b" at={12} dim={0.28} top={640} />
         <Burst at={14.16} y={800} />
         <Center top={440}>
           <div style={{fontFamily: HEAD, fontSize: 110, color: '#fff', transform: `scale(${pop(t, 13.2)})`}}>INILAH DIA...</div>
           <div style={{transform: `scale(${pop(t, 14.12)})`}}><Gold size={158}>JAWATANKUASA</Gold></div>
-          <Logo w={820} style={{marginTop: 40, transform: `scale(${pop(t, 14.9)})`}} />
+          <Logo w={880} style={{marginTop: 40, transform: `scale(${pop(t, 14.9)})`}} />
           <div style={{fontFamily: BODY, fontWeight: 900, fontSize: 48, color: '#fff', marginTop: 30, opacity: pop(t, 15.6)}}>PERSATUAN CITRA BUDAYA</div>
         </Center>
         <Flash at={14.14} s={0.6} />
@@ -236,7 +236,7 @@ const AjkTeaser: React.FC = () => {
         {['raden', 'amran', 'ajea'].map((id, i) => { const k = pop(t, 87 + i * 0.14, 15, 120); return <Person key={id} id={id} side="b" w={600} style={{left: [-50, 530, 240][i], top: [520, 520, 640][i] + (1 - k) * 700}} />; })}
       </AbsoluteFill>
       <Floor />
-      <Center top={238}><Logo w={270} /></Center>
+      <Center top={238}><Logo w={360} /></Center>
       {t > 92.2 && <Center top={1120}>
         <div style={{transform: `scale(${pop(t, 92.24)})`}}><Pill size={52}>AHLI</Pill></div>
         <div style={{transform: `scale(${pop(t, 92.55, 11)})`}}><Gold size={166}>JAWATANKUASA</Gold></div>
@@ -259,7 +259,7 @@ const GroupScene: React.FC = () => {
       {l && loud && <Burst at={l.start} y={900} />}
       <Group side="f" at={GROUP_AT} top={390} />
       <Floor />
-      <Center top={238}><Logo w={270} /></Center>
+      <Center top={238}><Logo w={360} /></Center>
       {l && <Center top={1130} style={{height: 330, justifyContent: 'center'}}>
         {loud ? <div style={{transform: `scale(${1.8 - 0.8 * k})`}}>{(l.text.length > 14 ? l.text.split(' ') : [l.text]).map((w) => <Gold key={w} size={l.text.length > 14 ? 150 : 200}>{w}</Gold>)}</div>
           : <div style={{fontFamily: BODY, fontWeight: 900, fontSize: l.text.length > 20 ? 62 : 86, color: '#fff', textAlign: 'center', width: 860, lineHeight: 1.2, textShadow: '0 5px 0 #3A0209', transform: `scale(${0.8 + 0.2 * k})`}}>{l.text}</div>}
@@ -279,7 +279,7 @@ const Final: React.FC = () => {
       <Burst at={FINAL_AT} /><Burst at={137.45} /><Burst at={139.2} />
       <Group side="f" at={GROUP_AT} top={535} gap={315} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg,transparent 56%,rgba(30,3,10,.85) 65%,#1C030B 80%,#3A0610 100%)'}} />
-      <Center top={225}><Logo w={560} style={{transform: `scale(${1.3 - 0.3 * pop(t, FINAL_AT)})`}} />
+      <Center top={225}><Logo w={760} style={{transform: `scale(${1.3 - 0.3 * pop(t, FINAL_AT)})`}} />
         <div style={{fontFamily: BODY, fontWeight: 900, fontSize: 44, color: '#fff', marginTop: 14, whiteSpace: 'nowrap'}}>PERSATUAN CITRA BUDAYA KELANTAN</div>
       </Center>
       <Center top={1195}>

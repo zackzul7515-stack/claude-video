@@ -23,9 +23,11 @@ for n in 'fadil poyie jemi emie fendi raden ajea amran'.split():
         g=A.filter(ImageFilter.GaussianBlur(14)).point(lambda v:int(v*.75))
         glow=Image.new('RGBA',im.size,(255,176,40,0)); glow.putalpha(g)
         Image.alpha_composite(glow,im).save(f'{out}{n}_{s}.png')
-# logo: key the near-black ground to alpha
-r=np.array(Image.open(f'{src}/logo_raw.png')).astype(float); m=r.max(2)
-al=np.clip((m-42)/60,0,1); r=np.clip((r-(1-al[...,None])*18),0,255)
+# logo: official mark, original colours, with a white contour so the red reads on maroon
+r=np.array(Image.open(f'{src}/logo_src.jpg').convert('RGB'))[190:632,95:1415].astype(float)
+ink=nd.binary_opening(r.min(2)<205,iterations=1)
+d=nd.distance_transform_edt(~ink); al=np.clip(11-d,0,1)
+r=np.where((r.min(2)>225)[...,None],255,r)
 Image.fromarray(np.dstack([r,al*255]).astype('uint8')).save(out+'logo.png')
 # rotating sun rays, baked once (a live conic gradient + mask is slow to rasterise)
 N=1300; y,x=np.mgrid[:N,:N]-N/2+.5; ang=np.degrees(np.arctan2(y,x))%15; rad=np.hypot(x,y)/(N/2*2**.5)
