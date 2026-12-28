@@ -124,10 +124,10 @@ const CARDS: Card[] = [
   {id: 'fadil', x: 540, y: 372, w: 250, h: 270, at: 14},
   {id: 'poyie', x: 300, y: 748, w: 216, h: 230, at: 36}, {id: 'jemi', x: 780, y: 748, w: 216, h: 230, at: 45},
   {id: 'emie', x: 300, y: 1084, w: 216, h: 230, at: 72}, {id: 'fendi', x: 780, y: 1084, w: 216, h: 230, at: 81},
-  ...['raden', 'ajea', 'amran', 'man'].map((id, i) => ({id, x: 180 + i * 240, y: 1450, w: 196, h: 212, at: 108 + i * 9})),
+  ...['raden', 'ajea', 'amran'].map((id, i) => ({id, x: 220 + i * 320, y: 1450, w: 210, h: 226, at: 108 + i * 9})),
 ];
 const LINES: [string, number][] = [
-  ['M540 740 V1418', 30], ['M408 880 H672', 34], ['M408 1216 H672', 70], ['M180 1446 V1418 H900 V1446 M420 1418 V1446 M660 1418 V1446', 104],
+  ['M540 740 V1418', 30], ['M408 880 H672', 34], ['M408 1216 H672', 70], ['M220 1446 V1418 H860 V1446 M540 1418 V1446', 104],
 ];
 const Chart: React.FC<{still?: boolean}> = ({still}) => {
   const frame = useCurrentFrame();
@@ -143,7 +143,7 @@ const Chart: React.FC<{still?: boolean}> = ({still}) => {
       </svg>
       {CARDS.map((c) => {
         const p = by(c.id), e = ease(f, c.at, c.at + 16), big = c.id === 'fadil', ajk = c.y > 1400;
-        const nameSize = big ? 44 : ajk ? 25 : 32, plate = ajk ? 236 : big ? 420 : 400;
+        const nameSize = big ? 44 : ajk ? 31 : 32, plate = ajk ? 300 : big ? 420 : 400;
         return (
           <div key={c.id} style={{position: 'absolute', left: c.x - plate / 2, top: c.y, width: plate, opacity: e, transform: `translateY(${(1 - e) * 40}px) scale(${0.9 + 0.1 * e})`}}>
             <div style={{position: 'relative', margin: '0 auto', width: c.w, height: c.h, overflow: 'hidden', border: '5px solid #D9A83F', borderRadius: `${c.w / 2}px ${c.w / 2}px 12px 12px`, boxSizing: 'border-box', background: `radial-gradient(circle at 50% 35%, #B51A26, ${MAROON} 55%, #3D080E)`}}>

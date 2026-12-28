@@ -37,8 +37,8 @@ for b in range(25):
             if b>=12: add(metal(m(n+12),.8),t+s*B/2+B/4,.05,-.45*(-1)**s)
 # gong and big drum on every reveal (same bar list as src/carta/data.ts)
 t=0
-for i,k in enumerate([2]+[2]*5+[1.5]*4+[5,2]):
-    big=i in(0,1,10,11);add(gong(),t+(.1 if i==0 else 0),.55 if big else .3);add(low,t,.7)
+for i,k in enumerate([2]+[2]*8+[5,2]):
+    big=i in(0,1,9,10);add(gong(),t+(.1 if i==0 else 0),.55 if big else .3);add(low,t,.7)
     if i:
         for q in range(6): add(slap,t-(6-q)*B/6,.05+.05*q)
     t+=k*4*B

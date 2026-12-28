@@ -6,10 +6,9 @@ export const PEOPLE: Person[] = [
   {id: 'jemi', role: 'Timbalan Pengerusi 2', name: ['Jemi Intan', 'Berlian'], line: 'Bersinar bak permata', face: [282, 445, 150], size: [576, 1024], bars: 2},
   {id: 'emie', role: 'Setiausaha', name: ['Emie', 'Sukmasari'], line: 'Penyusun kata, penggerak bicara', face: [492, 605, 148], size: [1024, 1280], bars: 2},
   {id: 'fendi', role: 'Bendahari', name: ['Fendi Kenali'], line: 'Penjaga khazanah, pemegang amanah', face: [452, 310, 210], size: [960, 1280], bars: 2},
-  {id: 'raden', role: 'Ahli Jawatankuasa', name: ['Raden', 'Mas Uji'], line: 'Berjiwa pahlawan', face: [235, 310, 195], size: [593, 1042], bars: 1.5},
-  {id: 'ajea', role: 'Ahli Jawatankuasa', name: ['Ajea Geting'], line: 'Bersemangat waja', face: [460, 410, 230], size: [960, 1280], bars: 1.5},
-  {id: 'amran', role: 'Ahli Jawatankuasa', name: ['Amran DBA'], line: 'Teguh berbakti', face: [324, 292, 297], size: [860, 1120], zoom: 1.12, bars: 1.5},
-  {id: 'man', role: 'Ahli Jawatankuasa', name: ['Man Khan'], line: 'Setia pada warisan', face: [395, 330, 320], size: [894, 894], zoom: 1.3, bars: 1.5},
+  {id: 'raden', role: 'Ahli Jawatankuasa', name: ['Raden', 'Mas Uji'], line: 'Berjiwa pahlawan', face: [235, 310, 195], size: [593, 1042], bars: 2},
+  {id: 'ajea', role: 'Ahli Jawatankuasa', name: ['Ajea Geting'], line: 'Bersemangat waja', face: [460, 410, 230], size: [960, 1280], bars: 2},
+  {id: 'amran', role: 'Ahli Jawatankuasa', name: ['Amran DBA'], line: 'Teguh berbakti', face: [324, 292, 297], size: [860, 1120], zoom: 1.12, bars: 2},
 ];
 export const FPS = 30;
 export const BAR = 72; // 4 beats at 100 bpm
