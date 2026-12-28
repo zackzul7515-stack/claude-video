@@ -66,7 +66,7 @@ const Film: React.FC = () => {
   const g = Math.floor(f / 2);
   return (
     <>
-      <AbsoluteFill style={{background: 'radial-gradient(78% 68% at 50% 46%, rgba(0,0,0,0) 55%, rgba(4,20,22,.42) 100%)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(78% 68% at 50% 46%, rgba(0,0,0,0) 55%, rgba(4,20,22,.28) 100%)'}} />
       <AbsoluteFill style={{backgroundImage: `url(${staticFile('grain.png')})`, backgroundPosition: `${Math.floor(rnd(g) * 1024)}px ${Math.floor(rnd(g + 9) * 1024)}px`, mixBlendMode: 'overlay', opacity: 0.16}} />
     </>
   );
