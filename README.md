@@ -22,3 +22,23 @@ Python needs `faster-whisper` and `numpy`; ffmpeg needs `zscale`.
 
 All text stays inside x 120–960, y 235–1440, clear of the TikTok and Instagram Reels interface.
 The `ReviewGuides` composition draws that box on screen (`npm run studio`).
+
+---
+
+# Duson Coffee – "Abe & Adik" music video
+
+Finished video: `renders/duson-music-video.mp4` (1080x1920, 30 fps, H.264/AAC).
+
+The clips are lip-sync takes to one song played on set, so repeated takes are treated as extra camera angles:
+every clip is locked to the song's clock and cut on the beat (95.3 BPM).
+
+| Path | What it is |
+| --- | --- |
+| `edit/duson-mv/edit.json` | Clip offsets (`cams`), shots in beats (`b0`/`b1`), punch-ins (`z`, `cx`, `cy`), which take supplies the sound |
+| `edit/duson-mv/teal-orange.cube` | The colour grade (iPhone HLG → finished look), made by `scripts/make_lut.py` |
+| `edit/duson-mv/transcripts/` | Raw Whisper large-v3 output from isolated vocals. Kelantanese singing: treat as a rough guide, not as lyrics |
+| `scripts/build_mv.py` | Cuts, grade and sound → `public/duson-base.mp4` + `src/mv/timeline.json` |
+| `src/mv/` | Remotion graphics. Title, singer tags and on-screen lyrics are at the bottom half of `MusicVideo.tsx` |
+
+Rebuild: `python3 scripts/build_mv.py RAW_DIR WORK_DIR && npm run render:mv`.
+`MusicVideoGuides` shows the safe-zone box (x 120–960, y 250–1440).
