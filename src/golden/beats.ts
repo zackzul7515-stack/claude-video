@@ -93,10 +93,10 @@ export const beatMacro = ({renderer, maps}: Ctx): Beat => {
   const nf = 46, fl = instanced(beadGeo(), goldMat(), nf), nb = 9, bn = instanced(beanGeo(), beanMat(), nb); scene.add(fl, bn);
   const F = Array.from({length: nf + nb}, () => [r(), r(), r(), r()]);
   return {scene, ...L, update: (t) => {
-    const out = smooth(2.15, 3.5, t);
+    const out = smooth(1.5, 2.8, t);
     bg.a.value.setRGB(0.46, 0.33, 0.22).lerp(new THREE.Color(0.075, 0.042, 0.022), out); bg.b.value.setRGB(0.17, 0.1, 0.055).lerp(new THREE.Color(0.006, 0.003, 0.002), out); bg.c.value.set(-0.5, -0.5); bg.k.value = 2;
     box.group.rotation.set(-0.12 + 0.05 * t, lerp(-0.75, 0.22, 1 - Math.exp(-t * 1.25)) + 0.1 * out, -0.42 + 0.03 * t + 0.1 * out, 'ZYX');
-    box.group.position.set(-0.03, lerp(-0.05, 0.02, t / 3.4) + 0.2 * out, 0);
+    box.group.position.set(-0.03, lerp(-0.05, 0.02, t / 3.4) + 0.34 * out, 0);
     scene.environmentRotation.y = -0.5 + t * 0.42;
     spots.forEach((s, i) => {
       const v = s.v - s.slip * 0.09 * t, z = s.s * 0.35, e = 0.985;
@@ -109,7 +109,7 @@ export const beatMacro = ({renderer, maps}: Ctx): Beat => {
       O.position.set(Math.cos(a) * d * 0.85, Math.sin(a) * d * 1.25 + 0.05 * t * (f[2] - 0.2), (f[3] - 0.45) * 1.5); O.rotation.set(f[1] * 6 + t * 0.7, f[2] * 6 + t * 0.5, f[3] * 6); O.scale.setScalar(bean ? 0.085 + f[1] * 0.05 : 0.004 + 0.016 * f[2] ** 3); put(bean ? bn : fl, bean ? i - nf : i);
     });
     fl.instanceMatrix.needsUpdate = bn.instanceMatrix.needsUpdate = true;
-    const d = lerp(2.85, 2.68, t / 2.4) + 1.25 * out;
+    const d = lerp(2.85, 2.68, t / 2.4) + 1.85 * out;
     return {pos: [0, 0, d], look: [0, 0, 0], fov: 28, focus: d - 0.24, lens: 0.022, exposure: 1.0};
   }};
 };

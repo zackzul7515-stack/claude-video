@@ -8,8 +8,8 @@ FRAMES=363; STEP=11            # 3D frames (the end card is words only), frames 
 export COMMON="--gl=swangle --timeout=240000 --log=error ${CHROME:+--browser-executable=$CHROME}"
 npx remotion bundle src/index.ts --out-dir "$OUT/bundle" --log=error >/dev/null
 if [ "$what" != words ]; then
-  rm -f "$OUT"/part_*.mp4
-  chunk() { local a=$1 b=$2 f; f=$(printf 'part_%04d' "$a")
+  # existing chunks are kept: delete out/golden/part_NNNN.mp4 for the frames you changed
+  chunk() { local a=$1 b=$2 f; f=$(printf 'part_%04d' "$a"); [ -f "$OUT/$f.mp4" ] && return 0
     npx remotion render "$OUT/bundle" GoldenFilm3D "$OUT/$f.tmp.mp4" --frames="$a-$b" --concurrency=1 --image-format=png --crf=8 --muted --props="{\"samples\":$SAMPLES,\"scale\":1}" $COMMON && mv "$OUT/$f.tmp.mp4" "$OUT/$f.mp4" && echo "done $a-$b"; }
   export -f chunk
   for ((a = 0; a < FRAMES; a += STEP)); do echo "$a $((a + STEP - 1 < FRAMES ? a + STEP - 1 : FRAMES - 1))"; done | xargs -P"$(nproc)" -L1 bash -c 'chunk $0 $1'

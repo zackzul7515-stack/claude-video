@@ -51,8 +51,8 @@ export const GoldenBliss: React.FC<{guides: boolean}> = ({guides}) => (
   <AbsoluteFill style={{backgroundColor: '#000'}}>
     <OffthreadVideo src={staticFile('golden/film3d.mp4')} muted />
     <Words from={5} to={CUTS[1]} y={270} big="Signature Latte" />
-    <Words from={99} to={CUTS[2]} y={1290} big="Rich Latte Flavour" size={68} />
-    <Words from={166} to={CUTS[3]} y={1290} big="Premium Ingredients" small="DELICIOUS & CREAMY" size={62} />
+    <Words from={106} to={CUTS[2]} y={1300} big="Rich Latte Flavour" size={68} />
+    <Words from={166} to={CUTS[3]} y={1318} big="Premium Ingredients" small="DELICIOUS & CREAMY" size={62} />
     <Words from={318} to={361} y={330} big="Glow From Within" />
     <Sequence from={CUTS[4]}><EndCard /></Sequence>
     <Audio src={staticFile('golden/sound.wav')} />
