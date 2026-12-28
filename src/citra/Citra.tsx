@@ -8,16 +8,16 @@ import words from './words.json';
 
 export const FPS = 30;
 export const DURATION = Math.round(143.4 * FPS);
-const HEAD = 'Anton, sans-serif';
-const BODY = 'Montserrat, sans-serif';
+export const HEAD = 'Anton, sans-serif';
+export const BODY = 'Montserrat, sans-serif';
 const GOLD = 'linear-gradient(180deg,#FFF3B8 0%,#FFD24A 38%,#E79A16 62%,#FFE28A 100%)';
-const a = (f: string) => staticFile('citra/' + f);
+export const a = (f: string) => staticFile('citra/' + f);
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const useT = () => useCurrentFrame() / FPS;
-const pop = (t: number, at: number, damping = 13, stiffness = 190) =>
+export const useT = () => useCurrentFrame() / FPS;
+export const pop = (t: number, at: number, damping = 13, stiffness = 190) =>
   t < at ? 0 : spring({frame: (t - at) * FPS, fps: FPS, config: {damping, stiffness, mass: 0.7}});
 
-type Member = {id: string; name: string[]; role: string; start: number; role_t: number; name_t: number; end: number};
+export type Member = {id: string; name: string[]; role: string; start: number; role_t: number; name_t: number; end: number; flip?: number};
 export const MEMBERS: Member[] = [
   {id: 'fadil', name: ['FADIL', 'TURBO'], role: 'PENGERUSI', start: 17.3, role_t: 22.6, name_t: 23.08, end: 33.1},
   {id: 'poyie', name: ['POYIE', 'GASI'], role: 'TIMBALAN PENGERUSI', start: 33.1, role_t: 37.6, name_t: 38.86, end: 48.5},
@@ -33,7 +33,7 @@ const SPELLED = /^(Pengenalan|Budaya itu|Seni itu|Warisan itu|Inilah|Pengerusi F
 const GROUP_AT = 122.8;
 const FINAL_AT = 135.3;
 
-const Background: React.FC<{heat?: number}> = ({heat = 0}) => {
+export const Background: React.FC<{heat?: number}> = ({heat = 0}) => {
   const t = useT();
   return (
     <AbsoluteFill style={{background: 'radial-gradient(120% 75% at 50% 42%,#8E0B18 0%,#4A0410 42%,#17030A 78%,#0C0206 100%)'}}>
@@ -43,7 +43,7 @@ const Background: React.FC<{heat?: number}> = ({heat = 0}) => {
   );
 };
 
-const Sparks: React.FC = () => {
+export const Sparks: React.FC = () => {
   const t = useT();
   return (
     <svg width="1080" height="1920" style={{position: 'absolute', left: 0, top: 0}}>
@@ -57,7 +57,7 @@ const Sparks: React.FC = () => {
   );
 };
 
-const Burst: React.FC<{at: number; y?: number}> = ({at, y = 760}) => {
+export const Burst: React.FC<{at: number; y?: number}> = ({at, y = 760}) => {
   const t = useT() - at;
   if (t < 0 || t > 1) return null;
   const k = Easing.out(Easing.cubic)(t);
@@ -73,25 +73,25 @@ const Burst: React.FC<{at: number; y?: number}> = ({at, y = 760}) => {
   );
 };
 
-const Flash: React.FC<{at: number; s?: number}> = ({at, s = 0.85}) => {
+export const Flash: React.FC<{at: number; s?: number}> = ({at, s = 0.85}) => {
   const t = useT();
   const o = t < at ? 0 : interpolate(t, [at, at + 0.28], [s, 0], clamp);
   return o ? <AbsoluteFill style={{background: '#FFF1C4', opacity: o}} /> : null;
 };
 
-const Gold: React.FC<{size: number; children: React.ReactNode; style?: React.CSSProperties}> = ({size, children, style}) => (
+export const Gold: React.FC<{size: number; children: React.ReactNode; style?: React.CSSProperties}> = ({size, children, style}) => (
   <div style={{filter: 'drop-shadow(0 7px 0 #5A0510)', ...style}}>
     <div style={{fontFamily: HEAD, fontSize: size, lineHeight: 1.16, textAlign: 'center', whiteSpace: 'nowrap', background: GOLD, WebkitBackgroundClip: 'text', color: 'transparent', padding: '0 12px'}}>{children}</div>
   </div>
 );
-const Logo: React.FC<{w: number; style?: React.CSSProperties}> = ({w, style}) => <Img src={a('logo.png')} style={{width: w, display: 'block', ...style}} />;
-const Center: React.FC<{top: number; children: React.ReactNode; style?: React.CSSProperties}> = ({top, children, style}) => (
+export const Logo: React.FC<{w: number; style?: React.CSSProperties}> = ({w, style}) => <Img src={a('logo.png')} style={{width: w, display: 'block', ...style}} />;
+export const Center: React.FC<{top: number; children: React.ReactNode; style?: React.CSSProperties}> = ({top, children, style}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', flexDirection: 'column', alignItems: 'center', ...style}}>{children}</div>
 );
-const Pill: React.FC<{children: React.ReactNode; size?: number}> = ({children, size = 42}) => (
+export const Pill: React.FC<{children: React.ReactNode; size?: number}> = ({children, size = 42}) => (
   <div style={{fontFamily: BODY, fontWeight: 900, fontSize: size, color: '#fff', background: '#C4101F', border: '4px solid #FFD24A', padding: '8px 34px', letterSpacing: 2, whiteSpace: 'nowrap'}}>{children}</div>
 );
-const Floor: React.FC<{soft?: boolean}> = ({soft}) => <AbsoluteFill style={{background: soft ? 'linear-gradient(180deg,transparent 50%,rgba(20,2,8,.62) 66%,rgba(20,2,8,.7) 80%,#12020A 99%)' : 'linear-gradient(180deg,transparent 50%,rgba(30,3,10,.8) 68%,#1C030B 82%,#3A0610 100%)'}} />;
+export const Floor: React.FC<{soft?: boolean}> = ({soft}) => <AbsoluteFill style={{background: soft ? 'linear-gradient(180deg,transparent 50%,rgba(20,2,8,.62) 66%,rgba(20,2,8,.7) 80%,#12020A 99%)' : 'linear-gradient(180deg,transparent 50%,rgba(30,3,10,.8) 68%,#1C030B 82%,#3A0610 100%)'}} />;
 
 /* ---------- captions ---------- */
 const lines = words.map((ws, i) => {
@@ -122,9 +122,9 @@ const Person: React.FC<{id: string; side: 'f' | 'b'; w: number; style?: React.CS
   <Img src={a(`${id}_${side}.png`)} style={{position: 'absolute', width: w * (side === 'f' ? 742 / 700 : 1), ...style}} />
 );
 
-const MemberScene: React.FC<{m: Member}> = ({m}) => {
+export const MemberScene: React.FC<{m: Member}> = ({m}) => {
   const t = useT();
-  const flip = m.role_t;
+  const flip = m.flip ?? m.role_t;
   const front = t >= flip;
   const turn = front ? interpolate(t, [flip, flip + 0.2], [0.05, 1], {...clamp, easing: Easing.out(Easing.back(1.6))}) : interpolate(t, [flip - 0.14, flip], [1, 0.05], clamp);
   const enter = pop(t, m.start, 16, 120);
@@ -147,7 +147,7 @@ const MemberScene: React.FC<{m: Member}> = ({m}) => {
       </AbsoluteFill>
       <Floor soft />
       <Center top={238}><Logo w={360} /></Center>
-      {front && (
+      {t >= m.role_t && (
         <Center top={1000}>
           <div style={{transform: `scale(${r})`}}><Pill>{m.role}</Pill></div>
           {n > 0 && <div style={{transform: `scale(${2.1 - 1.1 * n})`, opacity: Math.min(1, n * 2), marginTop: 2}}>
@@ -164,7 +164,7 @@ const MemberScene: React.FC<{m: Member}> = ({m}) => {
 
 const FRONT = ['jemi', 'fadil', 'poyie', 'emie'];
 const BACK = ['fendi', 'raden', 'ajea', 'amran'];
-const Group: React.FC<{side: 'f' | 'b'; at: number; dim?: number; top?: number; gap?: number}> = ({side, at, dim = 1, top = 560, gap = 345}) => {
+export const Group: React.FC<{side: 'f' | 'b'; at: number; dim?: number; top?: number; gap?: number}> = ({side, at, dim = 1, top = 560, gap = 345}) => {
   const t = useT();
   const row = (ids: string[], y: number, w: number, step: number, d: number) => ids.map((id, i) => {
     const k = pop(t, at + d + i * 0.09, 15, 130);
@@ -226,22 +226,22 @@ const Opening: React.FC = () => {
   );
 };
 
-const AjkTeaser: React.FC = () => {
+export const AjkTeaser: React.FC<{at?: number; hit?: number}> = ({at = 87, hit = 92.24}) => {
   const t = useT();
   return (
     <AbsoluteFill>
-      <Background heat={t > 92.2 ? 1 : 0.2} />
-      <Burst at={92.24} y={900} />
-      <AbsoluteFill style={{filter: `brightness(${t > 92.24 ? 0.85 : 0.6})`, transform: `scale(${1 + (t - 87) * 0.012})`}}>
-        {['raden', 'amran', 'ajea'].map((id, i) => { const k = pop(t, 87 + i * 0.14, 15, 120); return <Person key={id} id={id} side="b" w={600} style={{left: [-50, 530, 240][i], top: [520, 520, 640][i] + (1 - k) * 700}} />; })}
+      <Background heat={t > hit ? 1 : 0.2} />
+      <Burst at={hit} y={900} />
+      <AbsoluteFill style={{filter: `brightness(${t > hit ? 0.85 : 0.6})`, transform: `scale(${1 + (t - at) * 0.012})`}}>
+        {['raden', 'amran', 'ajea'].map((id, i) => { const k = pop(t, at + i * 0.14, 15, 120); return <Person key={id} id={id} side="b" w={600} style={{left: [-50, 530, 240][i], top: [520, 520, 640][i] + (1 - k) * 700}} />; })}
       </AbsoluteFill>
       <Floor />
       <Center top={238}><Logo w={360} /></Center>
-      {t > 92.2 && <Center top={1120}>
-        <div style={{transform: `scale(${pop(t, 92.24)})`}}><Pill size={52}>AHLI</Pill></div>
-        <div style={{transform: `scale(${pop(t, 92.55, 11)})`}}><Gold size={166}>JAWATANKUASA</Gold></div>
+      {t > hit && <Center top={1120}>
+        <div style={{transform: `scale(${pop(t, hit)})`}}><Pill size={52}>AHLI</Pill></div>
+        <div style={{transform: `scale(${pop(t, hit + 0.31, 11)})`}}><Gold size={166}>JAWATANKUASA</Gold></div>
       </Center>}
-      <Sparks /><Flash at={92.24} s={0.6} /><Flash at={87} s={0.35} />
+      <Sparks /><Flash at={hit} s={0.6} /><Flash at={at} s={0.35} />
     </AbsoluteFill>
   );
 };

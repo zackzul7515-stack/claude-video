@@ -34,3 +34,5 @@ members' photos, the voice-over and the finished video are kept out of git (`pub
 4. `npx remotion render src/index.ts Citra renders/citra-pengenalan.mp4`
 
 Wording is in `src/citra/script.txt` (`*` = gold word); rerun step 2 after changing it. Names, roles and reveal times are in `MEMBERS` in `src/citra/Citra.tsx`.
+
+`CitraShort` (`src/citra/CitraShort.tsx`) is the 40-second names-only cut. Its voice is `public/citra/voice2.wav`; reveal times are in `CAST`.
