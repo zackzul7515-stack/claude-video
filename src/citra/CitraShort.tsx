@@ -1,8 +1,10 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence} from 'remotion';
+import {Chart, chartRowTimes} from './Chart';
 import {a, AjkTeaser, Background, BODY, Burst, Center, Flash, Floor, FPS, Gold, Group, HEAD, Logo, Member, MemberScene, Pill, pop, Sparks, useT} from './Citra';
 
-export const SHORT_DURATION = Math.round(40.4 * FPS);
+export const SHORT_DURATION = Math.round(45 * FPS);
+const CHART_AT = 35.62;
 const AJK = 'AHLI JAWATANKUASA';
 // role_t: role is spoken; flip/name_t: name is spoken and the member turns to face us
 const CAST: Member[] = [
@@ -59,29 +61,31 @@ const Opening: React.FC = () => {
 const Final: React.FC = () => {
   const t = useT();
   return (
-    <AbsoluteFill><Background heat={1} />{[32.35, 34.35, 35.75, 37.28].map((h) => <Burst key={h} at={h} />)}
+    <AbsoluteFill><Background heat={1} />{[32.35, 34.35].map((h) => <Burst key={h} at={h} />)}
       <Group side="f" at={32.3} top={535} gap={315} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg,transparent 56%,rgba(30,3,10,.85) 65%,#1C030B 80%,#3A0610 100%)'}} />
       <Center top={225}><Logo w={760} style={{transform: `scale(${1.3 - 0.3 * pop(t, 32.3)})`}} />
         <div style={{fontFamily: BODY, fontWeight: 900, fontSize: 44, color: '#fff', marginTop: 14, whiteSpace: 'nowrap'}}>PERSATUAN CITRA BUDAYA KELANTAN</div></Center>
       <Center top={1195}>
         {t < 33.36 ? <Slam at={32.36} size={132}>HADIRIN SEKALIAN!</Slam>
-          : t < 35.6 ? <><Line at={33.39} size={56}>BERIKAN TEPUKAN</Line><Slam at={34.2} size={128}>PALING GEMURUH!</Slam></>
-          : <><Slam at={35.7} size={150}>JAWATANKUASA</Slam><Line at={37.28} size={40} color="#FFE7A6"><i>“Menyatukan Seni,<br />Memartabatkan Warisan”</i></Line></>}
+          : <><Line at={33.39} size={56}>BERIKAN TEPUKAN</Line><Slam at={34.2} size={128}>PALING GEMURUH!</Slam></>}
       </Center><Sparks /><Flash at={32.3} s={0.6} /></AbsoluteFill>
   );
 };
 
-const HITS = [0, 3.68, 8.18, ...CAST.map((m) => m.name_t), 26.4, 34.2, 35.7];
+const HITS = [0, 3.68, 8.18, ...CAST.map((m) => m.name_t), 26.4, 34.2, ...chartRowTimes(CHART_AT)];
+// after the voice ends: a soft gendang pattern that fades out under the chart
+const TAIL = [0, 1, 2, 3, 4].flatMap((bar) => [0, 0.5, 0.75].map((o) => ({at: 38.9 + bar + o, v: (o ? 0.13 : 0.24) * (1 - bar * 0.17)})));
 export const CitraShort: React.FC = () => {
   const t = useT();
   const m = CAST.find((x) => t >= x.start && t < x.end);
   return (
     <AbsoluteFill style={{background: '#12020A'}}>
-      {t < CAST[0].start ? <Opening /> : m ? <MemberScene m={m} /> : t < 32.3 ? <AjkTeaser at={25.68} hit={26.4} /> : <Final />}
+      {t < CAST[0].start ? <Opening /> : m ? <MemberScene m={m} /> : t < 32.3 ? <AjkTeaser at={25.68} hit={26.4} /> : t < CHART_AT ? <Final /> : <Chart at={CHART_AT} />}
       {t >= 11.2 && t < 12.85 && <Center top={1130}><Line at={11.25} size={72}>MENERAJUI</Line><Line at={11.72} size={72}>PERSATUAN</Line></Center>}
       <Audio src={a('voice2.wav')} />
       {HITS.map((h) => <Sequence key={h} from={Math.round(h * FPS)} durationInFrames={33} layout="none"><Audio src={a('drum.wav')} volume={0.32} /></Sequence>)}
+      {TAIL.map((h) => <Sequence key={h.at} from={Math.round(h.at * FPS)} durationInFrames={33} layout="none"><Audio src={a('drum.wav')} volume={h.v} /></Sequence>)}
       {CAST.slice(0, 5).map((x) => <Sequence key={x.id} from={Math.round((x.name_t - 0.7) * FPS)} durationInFrames={21} layout="none"><Audio src={a('swell.wav')} volume={0.16} /></Sequence>)}
     </AbsoluteFill>
   );

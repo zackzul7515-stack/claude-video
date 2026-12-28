@@ -35,4 +35,4 @@ members' photos, the voice-over and the finished video are kept out of git (`pub
 
 Wording is in `src/citra/script.txt` (`*` = gold word); rerun step 2 after changing it. Names, roles and reveal times are in `MEMBERS` in `src/citra/Citra.tsx`.
 
-`CitraShort` (`src/citra/CitraShort.tsx`) is the 40-second names-only cut. Its voice is `public/citra/voice2.wav`; reveal times are in `CAST`.
+`CitraShort` (`src/citra/CitraShort.tsx`) is the 45-second names-only cut, ending on the organisation chart (`Chart.tsx`). Its voice is `public/citra/voice2.wav`; reveal times are in `CAST`.
