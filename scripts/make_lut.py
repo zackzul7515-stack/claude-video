@@ -24,15 +24,16 @@ h=np.where(mx==v[:,0],((v[:,1]-v[:,2])/dd)%6,np.where(mx==v[:,1],(v[:,2]-v[:,0])
 l=v@[.2126,.7152,.0722]
 def table(h,pts):                                                    # periodic, smooth over hue
     p=np.array(pts,float); hh=np.concatenate([p[:,0]-360,p[:,0],p[:,0]+360]); q=np.arange(-360,720.)
-    w=np.hanning(25);w/=w.sum()
+    w=np.hanning(61 if MOODY else 25);w/=w.sum()                     # wide = no hard edges between neighbouring hues
     return [np.interp(h,q,np.convolve(np.interp(q,hh,np.tile(p[:,i],3)),w,'same')) for i in(1,2,3)]
 #            hue  shift  sat  lum
-HUES=[(0,5,.64,.84),(22,-4,.92,1.06),(38,-8,.72,.92),(58,18,.42,.60),(85,46,.50,.36),(115,34,.58,.32),
-      (150,12,.72,.42),(180,-6,.95,.72),(205,-22,.85,.86),(230,-42,.65,.78),(270,-20,.40,.8),(320,18,.34,.82)] if MOODY else \
+HUES=[(0,5,.64,.84),(22,-4,.92,1.06),(38,-8,.72,.92),(58,12,.44,.66),(85,38,.50,.44),(115,32,.56,.38),
+      (150,12,.72,.47),(180,-6,.95,.74),(205,-22,.85,.86),(230,-42,.65,.78),(270,-20,.40,.8),(320,18,.34,.82)] if MOODY else \
      [(0,7,.80,.94),(22,-4,1.0,1.03),(38,-9,.92,1.0),(58,-12,.62,.86),(85,24,.44,.64),(115,30,.46,.58),
       (150,14,.58,.66),(180,3,.9,.92),(205,-14,1.0,.94),(230,-34,.8,.88),(270,-20,.45,.9),(320,18,.55,.92)]
 sh,sa,lu=table(h,HUES)
-n=ss(.03,.14,d); h2=(h+sh*n)%360; c=d*(1+(sa-1)*n); l2=l*(1+(lu-1)*n)
+n=ss(.03,.14,d); h2=(h+sh*n)%360; c=d*(1+(sa-1)*n); nl=ss(.02,.42,d/np.maximum(mx,.12)) if MOODY else n                 # darken by how colourful a pixel is, gradually
+l2=l*(1+(lu-1)*nl)
 H=h2/60; X=c*(1-abs(H%2-1)); i=H.astype(int)%6; z=0*c
 rgb=np.choose(i[:,None],[np.stack(t,-1) for t in((c,X,z),(X,c,z),(z,c,X),(z,X,c),(X,z,c),(c,z,X))])
 v=rgb+(l2-rgb@[.2126,.7152,.0722])[:,None]

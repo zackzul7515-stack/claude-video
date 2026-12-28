@@ -9,7 +9,9 @@ from slowmo import slow
 raw,work=sys.argv[1:3]; K=2 if '--4k' in sys.argv else 1; W,H=1080*K,1920*K; BASE=f"public/duson-base{'-4k' if K==2 else ''}.mp4"; os.makedirs(work,exist_ok=True); D='edit/duson-mv'
 E=json.load(open(f'{D}/edit.json')); F=E['fps']; SR=48000
 LUT=f'{D}/{E["lut"]}'; LH=hashlib.md5(open(LUT,'rb').read()).hexdigest()
-GR=f"zscale=m=gbr:r=full,format=gbrp16le,lut3d={LUT}:interp=tetrahedral,setparams=color_primaries=bt709:color_trc=bt709:colorspace=gbr:range=pc,zscale=m=bt709:r=limited,format=yuv420p"
+# smooth the camera's blocky chroma before grading, sharpen luma after it (fine detail + a little local contrast)
+PRE,SHARP=("gblur=sigma=3.5:planes=6","unsharp=13:13:0.35:3:3:0,unsharp=5:5:0.75:3:3:0") if K==2 else ("gblur=sigma=1.8:planes=6","unsharp=7:7:0.35:3:3:0,unsharp=3:3:0.6:3:3:0")
+GR=f"{PRE},zscale=m=gbr:r=full,format=gbrp16le,lut3d={LUT}:interp=tetrahedral,setparams=color_primaries=bt709:color_trc=bt709:colorspace=gbr:range=pc,zscale=m=bt709:r=limited,format=yuv420p,{SHARP}"
 def run(*a): sp.run(['ffmpeg','-v','error','-y',*map(str,a)],check=True)
 pieces=[]; tl=[]; beats=[]; o=0.
 for s in E['sections']:
