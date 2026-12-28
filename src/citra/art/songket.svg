@@ -1,0 +1,14 @@
+<svg width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="songket" width="120" height="120" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#FFC94D" stroke-width="2.5">
+              <path d="M60 6 L114 60 L60 114 L6 60Z" /><path d="M60 30 L90 60 L60 90 L30 60Z" />
+              <path d="M60 44 Q74 46 76 60 Q74 74 60 76 Q46 74 44 60 Q46 46 60 44Z" />
+              <path d="M0 14 L14 0 M106 0 L120 14 M0 106 L14 120 M106 120 L120 106" />
+            </g>
+          </pattern>
+          <linearGradient id="fadeP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset=".3" stop-color="#333" /><stop offset=".7" stop-color="#333" /><stop offset="1" stop-color="#fff" /></linearGradient>
+          <mask id="mk"><rect width="1080" height="1920" fill="url(#fadeP)" /></mask>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#songket)" mask="url(#mk)" />
+      </svg>
