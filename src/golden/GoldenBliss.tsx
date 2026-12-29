@@ -33,7 +33,7 @@ const Words: React.FC<{from: number; to: number; y: number; big: string; small?:
 );
 
 const EndCard: React.FC = () => {
-  const f = useCurrentFrame(), n = TOTAL - CUTS[4], fade = interpolate(f, [n - 9, n - 1], [1, 0], io), rule = interpolate(f, [10, 34], [0, 300], {...io, easing: Easing.out(Easing.cubic)});
+  const f = useCurrentFrame(), n = TOTAL - CUTS[5], fade = interpolate(f, [n - 9, n - 1], [1, 0], io), rule = interpolate(f, [10, 34], [0, 300], {...io, easing: Easing.out(Easing.cubic)});
   return (
     <AbsoluteFill style={{backgroundColor: '#000', opacity: 1}}>
       <div style={{position: 'absolute', top: 760, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: fade}}>
@@ -53,8 +53,8 @@ export const GoldenBliss: React.FC<{guides: boolean}> = ({guides}) => (
     <Words from={5} to={CUTS[1]} y={270} big="Signature Latte" />
     <Words from={106} to={CUTS[2]} y={1300} big="Rich Latte Flavour" size={68} />
     <Words from={166} to={CUTS[3]} y={1318} big="Premium Ingredients" small="DELICIOUS & CREAMY" size={62} />
-    <Words from={318} to={361} y={330} big="Glow From Within" />
-    <Sequence from={CUTS[4]}><EndCard /></Sequence>
+    <Words from={CUTS[4] + 101} to={CUTS[4] + 144} y={330} big="Glow From Within" />
+    <Sequence from={CUTS[5]}><EndCard /></Sequence>
     <Audio src={staticFile('golden/sound.wav')} />
     {guides ? <div style={{position: 'absolute', left: 120, right: 120, top: 250, bottom: 480, border: '3px dashed #0ff'}} /> : null}
   </AbsoluteFill>

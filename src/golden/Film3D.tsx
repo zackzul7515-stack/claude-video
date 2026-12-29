@@ -9,7 +9,7 @@ export const Film3D: React.FC<{samples: number; scale: number}> = ({samples, sca
   const mount = useCallback((c: HTMLCanvasElement | null) => {
     if (!c || engine.current) return;
     const e = (engine.current = new Engine(c, Math.round(width * scale), Math.round(height * scale)));
-    e.load((n) => staticFile(`golden/${n}.jpg`)).then(() => { setReady(true); continueRender(boot); });
+    e.load((n) => staticFile(`golden/${n}`)).then(() => { setReady(true); continueRender(boot); });
   }, []);
   useEffect(() => { if (!ready) return; const h = delayRender(`3D frame ${frame}`, {timeoutInMilliseconds: 240000}); engine.current!.render(frame, samples); engine.current!.r.getContext().finish(); continueRender(h); }, [frame, ready, samples]);
   return <canvas ref={mount} style={{width, height, display: 'block'}} />;

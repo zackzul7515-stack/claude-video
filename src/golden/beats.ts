@@ -229,3 +229,55 @@ export const beatIsland = ({renderer, maps, w, h}: Ctx): Beat => {
     return {pos: [0.25 * push - 0.2 * low, 1.25 + 0.15 * push, d], look: [0, lerp(lerp(0.5, 0.8, push), 0.5, low), 0], fov: 30, roll: -0.045 * push, focus: d - 0.25, lens: 0.04, exposure: 1.2 * fade};
   }};
 };
+
+/* 4 ── the portrait in a gold frame beside the pack. The photo is shown as it is: only split into layers for depth */
+export const beatPortrait = ({renderer, maps}: Ctx): Beat => {
+  const scene = new THREE.Scene(), r = rng(19), bg = backdrop(scene);
+  scene.environment = makeEnv(renderer, 0x3a2614, [{pos: [-5, 1, 3], size: [3, 8], color: 0xfff0d8, power: 3}, {pos: [5, 1.5, 1], size: [2.5, 8], color: 0xffc27a, power: 4}, {pos: [0, 6, 2], size: [6, 3], color: 0xffe9cc, power: 3.5}, {pos: [-1.5, 3.4, 6], size: [2.4, 1.2], color: 0xffe2b4, power: 1.6}]); scene.environmentIntensity = 0.85;
+  const L = lights(scene, [-3, 4.5, 5], 0xffecd2, 2.4, 0.6, [0xffdcb4, 0.8], 1.9);
+  // photo area in pixels of the 1334x2000 original, mapped to the frame opening
+  const [px, py, pw, ph] = [325, 470, 660, 1130], oh = 1.94, ow = (oh * pw) / ph, stand = new THREE.Group(); scene.add(stand);
+  // undoes the film tone curve, so skin and fabric keep the colours of the photo
+  const photo = (map: THREE.Texture, transparent: boolean) => new THREE.ShaderMaterial({uniforms: {map: {value: map}}, transparent, depthWrite: !transparent, vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 v; uniform sampler2D map; void main(){vec4 t=texture2D(map,v); if(t.a<.004) discard;
+      mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
+      vec3 y=clamp(inverse(B)*(mix(vec3(dot(t.rgb,vec3(.2126,.7152,.0722))),t.rgb,1.1)*.93),0.,.93), a=1.-.983729*y, b=.0245786-.432951*y, c=-(.000090537+.238081*y);
+      gl_FragColor=vec4(max(inverse(A)*((-b+sqrt(b*b-4.*a*c))/(2.*a)),0.),t.a);}`});
+  const uvCrop = (g: THREE.BufferGeometry, k = 1) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (px + pw * (0.5 + (u.getX(i) - 0.5) * k)) / 1334, 1 - (py + ph * (0.5 - (u.getY(i) - 0.5) * k)) / 2000); return g; };
+  const back = new THREE.Mesh(uvCrop(new THREE.PlaneGeometry(ow + 0.02, oh + 0.02)), photo(maps.backdrop, false)); back.position.z = -0.2; stand.add(back);
+  const pg = uvCrop(new THREE.PlaneGeometry(ow, oh, 80, 140)), c = document.createElement('canvas'), im = maps.relief.image as HTMLImageElement; c.width = im.width; c.height = im.height;
+  const cx = c.getContext('2d')!; cx.drawImage(im, 0, 0); const rd = cx.getImageData(0, 0, c.width, c.height).data, pp = pg.attributes.position, pu = pg.attributes.uv;
+  for (let i = 0; i < pp.count; i++) pp.setZ(i, 0.075 * (rd[4 * (Math.min(c.height - 1, Math.round((1 - pu.getY(i)) * c.height)) * c.width + Math.min(c.width - 1, Math.round(pu.getX(i) * c.width)))] / 255));
+  const person = new THREE.Mesh(pg, photo(maps.person, true)); person.position.z = -0.04; stand.add(person);
+  // moulded gold frame
+  const rr = (w: number, h: number, q: number, s: THREE.Path) => { s.moveTo(-w / 2 + q, -h / 2); s.lineTo(w / 2 - q, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + q); s.lineTo(w / 2, h / 2 - q); s.quadraticCurveTo(w / 2, h / 2, w / 2 - q, h / 2); s.lineTo(-w / 2 + q, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - q); s.lineTo(-w / 2, -h / 2 + q); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + q, -h / 2); return s; };
+  const metal = new THREE.MeshPhysicalMaterial({color: 0xe0a648, metalness: 0.92, roughness: 0.36, clearcoat: 0.35, clearcoatRoughness: 0.2});
+  const ring = (w: number, h: number, t: number, z: number, d: number, b: number) => { const s = rr(w + t * 2, h + t * 2, 0.05 + t, new THREE.Shape()) as THREE.Shape; s.holes.push(rr(w, h, 0.05, new THREE.Path())); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 14}), metal); m.position.z = z; m.castShadow = m.receiveShadow = true; stand.add(m); };
+  ring(ow - 0.03, oh - 0.03, 0.028, -0.2, 0.24, 0.01); ring(ow + 0.045, oh + 0.045, 0.036, -0.12, 0.2, 0.014);
+  // stage
+  const stage = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [1.02, 0], [1.05, -0.012], [1.055, -0.03], [1.055, -0.13], [1.2, -0.13], [1.225, -0.145], [1.225, -0.6], [0, -0.6]].map((p) => new THREE.Vector2(p[0], p[1])), 140), new THREE.MeshPhysicalMaterial({color: 0x2a140a, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.12, side: THREE.DoubleSide})); stage.castShadow = stage.receiveShadow = true; stage.position.y = -1.05; scene.add(stage);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(1.056, 0.009, 10, 160), metal); trim.rotation.x = Math.PI / 2; trim.position.y = -1.08; scene.add(trim);
+  const box = makeBox(maps); box.group.scale.setScalar(0.74); scene.add(box.group);
+  const nb = 70, beans = instanced(beanGeo(), beanMat(), nb); scene.add(beans);
+  for (let i = 0; i < nb; i++) { const a = r() * 6.28, d = 0.3 + 0.68 * Math.sqrt(r()), x = Math.cos(a) * d, z = Math.sin(a) * d, no = (Math.abs(x - 0.37) < 0.3 && Math.abs(z - 0.55) < 0.24) || (Math.abs(z) < 0.2 && Math.abs(x) < 0.68); O.position.set(x, -1.03, z); O.rotation.set((r() - 0.5) * 0.8 + (r() > 0.5 ? Math.PI : 0), r() * 6.28, (r() - 0.5) * 0.5); O.scale.setScalar(no ? 0 : 0.07 + r() * 0.015); put(beans, i); }
+  const nl = 64, leaves = instanced(leafGeo(), leafMat(), nl), nf = 13, flowers = instanced(flowerGeo(), new THREE.MeshPhysicalMaterial({color: 0xfff6ea, roughness: 0.55, side: THREE.DoubleSide}), nf), hearts = instanced(beadGeo(), goldMat(), nf); scene.add(leaves, flowers, hearts);
+  const spot = (i: number) => i % 3 === 0 ? [0.68, 0.02] : [-0.6, 0.14];
+  for (let i = 0; i < nl; i++) { const [x, z] = spot(i); O.position.set(x + (r() - 0.5) * 0.2, -1.05 + r() * 0.05, z + (r() - 0.5) * 0.2); O.rotation.set((r() - 0.35) * 1.5, r() * 6.28, (r() - 0.5) * 1.5); O.scale.setScalar(0.2 + r() * 0.17); put(leaves, i); }
+  const FL = Array.from({length: nf}, (_, i) => { const [x, z] = spot(i); return [x + (r() - 0.5) * 0.3, -0.97 + r() * 0.24, z + 0.1 + r() * 0.12, 0.075 + r() * 0.035, r(), r() - 0.5]; });
+  const n = 420, beads = instanced(beadGeo(), goldMat(), n); scene.add(beads); const S = Array.from({length: n}, () => [r(), r(), r(), r(), r()]);
+  return {scene, ...L, update: (t) => {
+    bg.a.value.setRGB(0.24, 0.13, 0.07); bg.b.value.setRGB(0.012, 0.006, 0.004); bg.c.value.set(0, 0.1); bg.k.value = 1.4;
+    const e = 1 - Math.exp(-t * 1.7);
+    stand.rotation.y = lerp(0.62, -0.07, e) - 0.035 * t; stand.position.set(-0.04, 0, -0.05);
+    box.group.position.set(0.37, -1.05 + 0.37 + 0.5 * (1 - smooth(0, 1.15, t)), 0.55); box.group.rotation.y = lerp(-1.6, -0.2, 1 - Math.exp(-t * 2)) + 0.04 * t;
+    scene.environmentRotation.y = -0.15 + 0.1 * t;
+    FL.forEach((f, i) => { const k = clamp((t - 0.5 - f[4]) / 0.7), g = k <= 0 ? 0 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); O.position.set(f[0], f[1], f[2]); O.rotation.set(-0.35 + f[5] * 0.6, f[5] * 1.2, f[4] * 6); O.scale.setScalar(f[3] * g); put(flowers, i); O.scale.setScalar(f[3] * g * 0.13); put(hearts, i); });
+    flowers.instanceMatrix.needsUpdate = hearts.instanceMatrix.needsUpdate = true;
+    S.forEach((s, i) => { // gold orbits the frame and never crosses in front of the photo
+      const a = s[0] * 6.2832 + t * (0.5 + 0.4 * s[1]), R = 0.86 + 0.3 * s[2] + 0.1 * s[3], x = Math.cos(a) * R, z = Math.sin(a) * R * 0.75, y = -1 + ((s[3] * 2.5 + t * (0.18 + 0.2 * s[1])) % 2.5), front = z > -0.25 && Math.abs(x) < 0.74;
+      O.rotation.set(0, 0, 0); O.position.set(x, y, z); O.scale.setScalar(front ? 0 : 0.0025 + 0.013 * s[4] ** 4); put(beads, i); });
+    beads.instanceMatrix.needsUpdate = true;
+    const d = 6.15 - 0.62 * smooth(-0.6, 3.6, t);
+    return {pos: [0.22 - 0.1 * t, 0.12, d], look: [0, -0.06, 0], fov: 28, focus: d - 0.08, lens: 0.011, exposure: 1.0, bloomFrom: 5};
+  }};
+};

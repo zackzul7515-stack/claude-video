@@ -6,10 +6,10 @@ import cv2, numpy as np
 src = Path(sys.argv[1]); out = Path(__file__).resolve().parents[1] / 'public/golden'
 S = 2.88  # corners below were measured on a 1050 px wide preview
 FACES = {
-    'front': (8363, [(206,429),(800,425),(808.5,1335),(219,1345)], (1560,2400)),
-    'back':  (8364, [(158,413),(787,411),(793,1384),(166,1390)], (1560,2400)),
-    'left':  (8365, [(256,297),(711,306),(702,1353),(245,1361)], (1026,2400)),
-    'right': (8366, [(235,230),(719,232),(717,1379),(221,1382)], (1026,2400)),
+    'front': (8363, [(206,429),(800,425),(808.5,1335),(219,1345)], (1770,2724)),
+    'back':  (8364, [(158,413),(787,411),(793,1384),(166,1390)], (1770,2724)),
+    'left':  (8365, [(256,297),(711,306),(702,1353),(245,1361)], (1168,2724)),
+    'right': (8366, [(235,230),(719,232),(717,1379),(221,1382)], (1168,2724)),
 }
 def grade(a, gain):
     a = a.astype(np.float32) / 255
@@ -35,6 +35,6 @@ for name, (n, c, (w, h)) in FACES.items():
         hsv = cv2.cvtColor((g * 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
         gold = ((hsv[..., 0] > 12) & (hsv[..., 0] < 36) & (hsv[..., 1] > 50) & (hsv[..., 2] > 85)).astype(np.float32)
         region = np.zeros((h, w), np.float32)          # foil: crown, monogram and wordmark
-        cv2.fillPoly(region, [np.int32([(480,30),(1070,30),(1070,640),(480,640)])], 1)
+        cv2.fillPoly(region, [np.int32([(545,34),(1214,34),(1214,726),(545,726)])], 1)
         m = cv2.GaussianBlur(gold * region, (0,0), 1.5)
         cv2.imwrite(str(out / 'foil.jpg'), (np.dstack([m, 1 - .55 * m, 0 * m]) * 255).astype(np.uint8))

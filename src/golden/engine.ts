@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import {loadMaps, Maps, rng} from './kit';
-import {beatStone, beatMacro, beatSwirl, beatIsland} from './beats';
+import {beatStone, beatMacro, beatSwirl, beatPortrait, beatIsland} from './beats';
 
 export const FPS = 24;
 /** Start frame of each beat; the last one is the end card. */
-export const CUTS = [0, 53, 134, 217, 363];
-export const TOTAL = 424;
+export const CUTS = [0, 53, 134, 217, 301, 447];
+export const TOTAL = 508;
 
-export type View = {pos: [number, number, number]; look: [number, number, number]; fov: number; roll?: number; focus: number; lens: number; exposure?: number};
+export type View = {pos: [number, number, number]; look: [number, number, number]; fov: number; roll?: number; focus: number; lens: number; exposure?: number; bloomFrom?: number};
 export type Beat = {scene: THREE.Scene; key: THREE.DirectionalLight; keyPos: THREE.Vector3; keySize: number; dome: THREE.DirectionalLight; update: (t: number) => View};
 export type Ctx = {renderer: THREE.WebGLRenderer; maps: Maps; w: number; h: number};
 
@@ -24,7 +24,7 @@ const QUAD_VS = 'varying vec2 uv_; void main(){uv_=position.xy*.5+.5; gl_Positio
 
 /** Averages many sub-frames per frame: real depth of field, soft shadows, ambient occlusion and motion blur. */
 export class Engine {
-  r: THREE.WebGLRenderer; beats: (Beat | null)[] = [null, null, null, null]; maps!: Maps;
+  r: THREE.WebGLRenderer; beats: (Beat | null)[] = [null, null, null, null, null]; maps!: Maps;
   cam = new THREE.PerspectiveCamera(); one: THREE.WebGLRenderTarget; sum: THREE.WebGLRenderTarget; b1: THREE.WebGLRenderTarget; b2: THREE.WebGLRenderTarget;
   quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); qs = new THREE.Scene(); qc = new THREE.OrthographicCamera();
   add: THREE.ShaderMaterial; blur: THREE.ShaderMaterial; post: THREE.ShaderMaterial;
@@ -50,13 +50,13 @@ export class Engine {
     const bi = CUTS.findIndex((c, i) => frame >= c && frame < (CUTS[i + 1] ?? 0));
     this.r.setClearColor(0, 1);
     if (bi < 0) { this.r.setRenderTarget(null); this.r.clear(); return; }
-    const make = [beatStone, beatMacro, beatSwirl, beatIsland][bi];
+    const make = [beatStone, beatMacro, beatSwirl, beatPortrait, beatIsland][bi];
     const beat = (this.beats[bi] ??= make({renderer: this.r, maps: this.maps, w: this.w, h: this.h}));
     this.r.setRenderTarget(this.sum); this.r.clear();
-    const {cam} = this, rnd = rng(7), v = new THREE.Vector3(); let ex = 1;
+    const {cam} = this, rnd = rng(7), v = new THREE.Vector3(); let ex = 1, cut = 0.95;
     for (let i = 0; i < samples; i++) {
       const u = (b: number) => halton(i + 1, b);
-      const t = (frame - CUTS[bi] + 0.38 * ((i + rnd()) / samples)) / FPS, view = beat.update(t); ex = view.exposure ?? 1;
+      const t = (frame - CUTS[bi] + 0.38 * ((i + rnd()) / samples)) / FPS, view = beat.update(t); ex = view.exposure ?? 1; cut = view.bloomFrom ?? 0.95;
       const a = u(2) * 6.2832, rad = Math.sqrt(u(3));
       cam.fov = view.fov; cam.aspect = this.w / this.h; cam.near = 0.05; cam.far = 60; cam.up.set(0, 1, 0); cam.position.set(...view.pos); cam.lookAt(...view.look); cam.rotateZ(view.roll ?? 0); cam.updateProjectionMatrix();
       const dx = Math.cos(a) * rad * view.lens, dy = Math.sin(a) * rad * view.lens, P = cam.projectionMatrix.elements;
@@ -68,8 +68,8 @@ export class Engine {
       this.r.setRenderTarget(this.one); this.r.render(beat.scene, cam);
       this.add.uniforms.t.value = this.one.texture; this.add.uniforms.k.value = 1 / samples; this.pass(this.add, this.sum, false);
     }
-    const b = this.blur.uniforms, q = [(1 / this.w) * 5, (1 / this.h) * 5];
-    b.t.value = this.sum.texture; b.d.value.set(q[0], 0); b.cut.value = 0.95; this.pass(this.blur, this.b1);
+    const b = this.blur.uniforms, q = [5 / 1080, 5 / 1920];
+    b.t.value = this.sum.texture; b.d.value.set(q[0], 0); b.cut.value = cut; this.pass(this.blur, this.b1);
     b.t.value = this.b1.texture; b.d.value.set(0, q[1]); b.cut.value = 0; this.pass(this.blur, this.b2);
     const o = this.post.uniforms; o.t.value = this.sum.texture; o.b.value = this.b2.texture; o.ex.value = ex; o.seed.value = frame % 97; this.pass(this.post, null);
   }

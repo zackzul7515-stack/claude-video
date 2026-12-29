@@ -10,11 +10,11 @@ export const smooth = (a: number, b: number, x: number) => { const k = clamp((x 
 export const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const wob = (x: number, y: number, z = 0) => Math.sin(x * 2.1 + y * 1.3 + z) * 0.5 + Math.sin(x * 4.7 - y * 3.9 + z * 1.7 + 1.3) * 0.3 + Math.sin(x * 9.1 + y * 8.3 - z * 2.3 + 4.1) * 0.2;
 
-export type Maps = Record<'front' | 'back' | 'left' | 'right' | 'foil', THREE.Texture>;
+export type Maps = Record<'front' | 'back' | 'left' | 'right' | 'foil' | 'person' | 'backdrop' | 'relief', THREE.Texture>;
 export const loadMaps = async (url: (n: string) => string, aniso: number): Promise<Maps> => {
-  const names = ['front', 'back', 'left', 'right', 'foil'] as const;
-  const tex = await Promise.all(names.map((n) => new THREE.TextureLoader().loadAsync(url(n))));
-  tex.forEach((t, i) => { if (names[i] !== 'foil') t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; });
+  const names = ['front', 'back', 'left', 'right', 'foil', 'person', 'backdrop', 'relief'] as const;
+  const tex = await Promise.all(names.map((n) => new THREE.TextureLoader().loadAsync(url(`${n}.${n === 'person' || n === 'backdrop' || n === 'relief' ? 'png' : 'jpg'}`))));
+  tex.forEach((t, i) => { if (names[i] !== 'foil' && names[i] !== 'relief') t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; });
   return Object.fromEntries(names.map((n, i) => [n, tex[i]])) as Maps;
 };
 

@@ -3,3 +3,8 @@ out/
 __pycache__/
 public/base.mp4
 public/golden/film3d.mp4
+# portrait photo: kept out of this public repository
+public/golden/person.png
+public/golden/backdrop.png
+public/golden/relief.png
+renders/golden-bliss-4k.mp4

@@ -25,15 +25,16 @@ The `ReviewGuides` composition draws that box on screen (`npm run studio`).
 
 # Golden Bliss – 3D product film
 
-Finished video: `renders/golden-bliss.mp4` (1080x1920, 24 fps, 17.7 s).
+Finished video: `renders/golden-bliss.mp4` (1080x1920, 24 fps, 17.7 s, first version without the portrait).
 
 | Path | What it is |
 | --- | --- |
-| `src/golden/beats.ts` | The four Three.js scenes: stone podium, macro, latte swirl, bean island |
+| `src/golden/beats.ts` | The five Three.js scenes: stone podium, macro, latte swirl, framed portrait, bean island |
 | `src/golden/engine.ts` | Cut times and the multi-sample renderer (depth of field, soft shadows, motion blur) |
 | `src/golden/GoldenBliss.tsx` | All the words and the end card (Remotion) |
 | `scripts/make_box_textures.py` | Turns the four box photos into flat textures |
 | `scripts/make_golden_sound.py` | Synthesises the soundtrack |
 
 - **Change words or sound:** edit, then `scripts/render_golden.sh words` (needs `public/golden/film3d.mp4`, which is not in git).
-- **Change 3D:** delete the affected `out/golden/part_*.mp4`, then `scripts/render_golden.sh all`. A full 3D render takes about 18 minutes on 4 cores.
+- **Change 3D:** delete the affected `out/golden-x2/part_*.mp4`, then `scripts/render_golden.sh all`. Default output is 4K (`renders/golden-bliss-4k.mp4`); use `SCALE=1` for a 1080p-sized render.
+- **Portrait:** the photo layers are not in git. Rebuild them with `scripts/make_portrait_layers.py PHOTO isnet-general-use.onnx` before rendering.
