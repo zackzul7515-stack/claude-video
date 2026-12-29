@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import {loadMaps, Maps, rng} from './kit';
-import {beatStone, beatMacro, beatSwirl, beatPortrait, beatIsland} from './beats';
+import {beatStone, beatMacro, beatSwirl, beatFounder, beatIsland} from './beats';
 
 export const FPS = 24;
 /** Start frame of each beat; the last one is the end card. */
-export const CUTS = [0, 53, 134, 217, 301, 447];
-export const TOTAL = 508;
+export const CUTS = [0, 53, 134, 217, 325, 471];
+export const TOTAL = 532;
 
 export type View = {pos: [number, number, number]; look: [number, number, number]; fov: number; roll?: number; focus: number; lens: number; exposure?: number; bloomFrom?: number};
 export type Beat = {scene: THREE.Scene; key: THREE.DirectionalLight; keyPos: THREE.Vector3; keySize: number; dome: THREE.DirectionalLight; update: (t: number) => View};
@@ -50,7 +50,7 @@ export class Engine {
     const bi = CUTS.findIndex((c, i) => frame >= c && frame < (CUTS[i + 1] ?? 0));
     this.r.setClearColor(0, 1);
     if (bi < 0) { this.r.setRenderTarget(null); this.r.clear(); return; }
-    const make = [beatStone, beatMacro, beatSwirl, beatPortrait, beatIsland][bi];
+    const make = [beatStone, beatMacro, beatSwirl, beatFounder, beatIsland][bi];
     const beat = (this.beats[bi] ??= make({renderer: this.r, maps: this.maps, w: this.w, h: this.h}));
     this.r.setRenderTarget(this.sum); this.r.clear();
     const {cam} = this, rnd = rng(7), v = new THREE.Vector3(); let ex = 1, cut = 0.95;

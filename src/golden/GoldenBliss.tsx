@@ -32,17 +32,6 @@ const Words: React.FC<{from: number; to: number; y: number; big: string; small?:
   </Sequence>
 );
 
-/** Name plate beside the portrait. */
-const NamePlate: React.FC<{len: number}> = ({len}) => {
-  const f = useCurrentFrame(), open = interpolate(f, [0, 16], [0, 1], {...io, easing: Easing.out(Easing.cubic)}), out = interpolate(f, [len - 9, len - 1], [1, 0], io);
-  return (
-    <div style={{position: 'absolute', left: 120, top: 1262, width: 476, padding: '20px 0 22px', opacity: out, clipPath: `inset(0 ${(1 - open) * 100}% 0 0)`, background: 'linear-gradient(100deg, rgba(24,11,4,.93), rgba(46,22,9,.86))', borderLeft: '5px solid #dba652', borderRadius: 4, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center'}}>
-      <Line text="EDA EZRIN" size={62} font="Cinzel" weight={500} track={[0, 0.06]} delay={5} len={len} gold hold />
-      <Line text="FOUNDER, DAZZLIN FIT" size={28} font="Jost" track={[0.05, 0.11]} delay={11} len={len} hold />
-    </div>
-  );
-};
-
 const EndCard: React.FC = () => {
   const f = useCurrentFrame(), n = TOTAL - CUTS[5], fade = interpolate(f, [n - 9, n - 1], [1, 0], io), rule = interpolate(f, [10, 34], [0, 300], {...io, easing: Easing.out(Easing.cubic)});
   return (
@@ -64,7 +53,7 @@ export const GoldenBliss: React.FC<{guides: boolean; film?: string}> = ({guides,
     <Words from={5} to={CUTS[1]} y={270} big="Signature Latte" />
     <Words from={106} to={CUTS[2]} y={1300} big="Rich Latte Flavour" size={68} />
     <Words from={166} to={CUTS[3]} y={1318} big="Premium Ingredients" small="DELICIOUS & CREAMY" size={62} />
-    <Sequence from={CUTS[3] + 20} durationInFrames={CUTS[4] - CUTS[3] - 20} layout="none"><NamePlate len={CUTS[4] - CUTS[3] - 20} /></Sequence>
+    <Words from={CUTS[3] + 24} to={CUTS[4]} y={262} big="EDA EZRIN" small="FOUNDER, DAZZLIN FIT" size={92} />
     <Words from={CUTS[4] + 101} to={CUTS[4] + 144} y={330} big="Glow From Within" />
     <Sequence from={CUTS[5]}><EndCard /></Sequence>
     <Audio src={staticFile('golden/sound.wav')} />

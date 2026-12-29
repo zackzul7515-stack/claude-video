@@ -5,8 +5,8 @@ import {backdrop, beadGeo, beanGeo, beanMat, BOX, clamp, flowerGeo, goldMat, ins
 
 const Y = new THREE.Vector3(0, 1, 0);
 
-/* 1 ── sunlit stone, leaf shadows; the box lifts off */
-export const beatStone = ({renderer, maps}: Ctx): Beat => {
+/** The studio: plaster wall, sunlight through a window and leaves, stone podium, vase. Used by the opening and the founder scene. */
+const studioSet = ({renderer, maps}: Ctx) => {
   const scene = new THREE.Scene(), r = rng(11);
   scene.environment = makeEnv(renderer, 0x4a3d30, [{pos: [-4, 3, 3], size: [3, 5], color: 0xffe6c0, power: 5}, {pos: [5, 2, 2], size: [1.2, 5], color: 0xffd9a8, power: 3}]);
   scene.environmentIntensity = 0.75;
@@ -37,7 +37,7 @@ export const beatStone = ({renderer, maps}: Ctx): Beat => {
   }
   // vase with a coffee branch, left
   const vase = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve([[0.001, 0], [0.16, 0], [0.27, 0.16], [0.29, 0.34], [0.2, 0.52], [0.13, 0.6], [0.16, 0.66], [0.13, 0.65], [0.1, 0.58]].map((p) => new THREE.Vector2(p[0], p[1]))).getPoints(40), 60), plaster(2, 3, 0xe5d8c4));
-  vase.position.set(-0.86, -0.25, -0.62); vase.castShadow = vase.receiveShadow = true; scene.add(vase);
+  vase.position.set(-0.86, -0.25, -0.62); vase.castShadow = vase.receiveShadow = true; const plant = new THREE.Group(); plant.add(vase); scene.add(plant);
   const branches = (root: THREE.Vector3, stems: number, len: number, leaf: number, seed: number, mats: [THREE.Material, THREE.Material], parent: THREE.Object3D, lean: THREE.Vector3) => {
     const q = rng(seed), per = 18, lv = instanced(leafGeo(), mats[0], stems * per); parent.add(lv); let k = 0;
     for (let s = 0; s < stems; s++) {
@@ -51,7 +51,7 @@ export const beatStone = ({renderer, maps}: Ctx): Beat => {
     }
   };
   const bark = new THREE.MeshStandardMaterial({color: 0x4b3420, roughness: 0.9});
-  branches(new THREE.Vector3(-0.86, 0.3, -0.62), 9, 1.25, 0.27, 5, [leafMat(), bark], scene, new THREE.Vector3(0.12, 0.1, 0.1));
+  branches(new THREE.Vector3(-0.86, 0.3, -0.62), 9, 1.25, 0.27, 5, [leafMat(), bark], plant, new THREE.Vector3(0.12, 0.1, 0.1));
   // off-screen window frame and foliage: invisible, but they shape the sunlight
   const ghost = new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false, side: THREE.DoubleSide}), gobo = new THREE.Group();
   gobo.position.copy(L.keyPos).multiplyScalar(0.5).add(L.key.target.position); gobo.lookAt(L.keyPos.clone().add(L.key.target.position));
@@ -61,6 +61,12 @@ export const beatStone = ({renderer, maps}: Ctx): Beat => {
   branches(new THREE.Vector3(1.75, -0.95, 0.2), 5, 1.2, 0.36, 21, [ghost, ghost], gobo, new THREE.Vector3(-0.75, 0, 0));
   branches(new THREE.Vector3(-1.5, 1.5, 0.2), 3, 0.8, 0.34, 33, [ghost, ghost], gobo, new THREE.Vector3(0.7, -1.7, 0));
   const nd = 90, dust = instanced(beadGeo(), goldMat(), nd); scene.add(dust); const ds = Array.from({length: nd}, () => [r(), r(), r(), r()]);
+  return {scene, L, box, cup, gobo, dust, ds, plant};
+};
+
+/* 1 ── sunlit stone, leaf shadows; the box lifts off */
+export const beatStone = (ctx: Ctx): Beat => {
+  const {scene, L, box, gobo, dust, ds} = studioSet(ctx);
   return {scene, ...L, update: (t) => {
     const k = Math.max(0, t - 0.55) / 1.66, y = 1.02 * Math.pow(k, 2.3);
     box.group.position.set(0, 0.5 + y, 0); box.group.rotation.set(0.05 * k * k, -0.3 + 0.32 * smooth(0.3, 2.3, t), -0.05 * k * k);
@@ -158,7 +164,24 @@ export const beatSwirl = ({renderer, maps}: Ctx): Beat => {
   }};
 };
 
-/* 4 ── bean island on dark coffee: the box melts into the cup and the coffee flowers open */
+/** Dark coffee with moving ripples and a true mirror reflection. */
+const makeLake = (w: number, h: number) => {
+  const uT = {value: 0};
+  const lake = new Reflector(new THREE.PlaneGeometry(40, 40), {textureWidth: w >> 1, textureHeight: h >> 1, multisample: 0, clipBias: 0.002, shader: {name: 'Lake', uniforms: {color: {value: null}, tDiffuse: {value: null}, textureMatrix: {value: null}, uT: {value: 0}},
+    vertexShader: 'uniform mat4 textureMatrix; varying vec4 q; varying vec3 wp; void main(){q=textureMatrix*vec4(position,1.); wp=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uT; varying vec4 q; varying vec3 wp;
+      vec2 g(vec2 p,vec2 d,float f,float s,float a){return d*a*cos(dot(p,d)*f+uT*s);}
+      void main(){vec2 p=wp.xz; p+=.12*sin(p.yx*3.1+uT*.4); float r=length(wp.xz*vec2(.9,1.));
+        vec2 n=g(p,vec2(.15,.99),17.,1.9,.4)+g(p,vec2(-.45,.89),29.,-2.3,.3)+g(p,vec2(.6,.8),11.,1.3,.35)+g(p,vec2(.9,.43),41.,2.9,.14);
+        n+=normalize(wp.xz)*cos(r*24.-uT*4.)*.35*exp(-abs(r-1.3)*2.5);
+        float dist=length(cameraPosition-wp); vec3 V=(cameraPosition-wp)/dist; vec3 N=normalize(vec3(n.x*.06,1.,n.y*.06)); float F=.05+.95*pow(1.-max(dot(V,N),0.),3.);
+        vec2 uv=q.xy/q.w+n*vec2(.012,.03); vec3 refl=texture2D(tDiffuse,clamp(uv,.001,.999)).rgb;
+        gl_FragColor=vec4(vec3(.022,.010,.005)+refl*clamp(F*1.5+.12,.0,.95),1.);}`}} as ConstructorParameters<typeof Reflector>[1]);
+  (lake as unknown as {getRenderTarget: () => THREE.WebGLRenderTarget}).getRenderTarget().texture.type = THREE.HalfFloatType;
+  return {lake, uT};
+};
+
+/* 5 ── bean island on dark coffee: the box melts into the cup and the coffee flowers open */
 export const beatIsland = ({renderer, maps, w, h}: Ctx): Beat => {
   const scene = new THREE.Scene(), r = rng(77), bg = backdrop(scene);
   scene.environment = makeEnv(renderer, 0x120c08, [{pos: [-5, 3, 3], size: [2.5, 6], color: 0xffe8c8, power: 7}, {pos: [5, 2.5, -2], size: [2, 6], color: 0xffa953, power: 11}, {pos: [0, 7, 0], size: [5, 3], color: 0xe8d8ff, power: 2.2}]);
@@ -184,19 +207,7 @@ export const beatIsland = ({renderer, maps, w, h}: Ctx): Beat => {
     const k = r(), a = BOX.w, b = BOX.d, f = k * 2 * (a + b), y = r() - 0.5; const p = f < a ? [f - a / 2, y, b / 2] : f < 2 * a ? [f - a * 1.5, y, -b / 2] : f < 2 * a + b ? [a / 2, y, f - 2 * a - b / 2] : [-a / 2, y, f - 2 * a - b * 1.5]; return {p: new THREE.Vector3(p[0], p[1], p[2]), s: 0.007 + 0.02 * r() ** 2.5, j: r(), q: r()};
   });
   const nk = 70, sparks = instanced(beadGeo(), new THREE.MeshBasicMaterial({color: new THREE.Color(5, 2.9, 1)}), nk, false); scene.add(sparks); const K = Array.from({length: nk}, () => [r(), r(), r(), r()]);
-  // dark coffee lake
-  const uT = {value: 0};
-  const lake = new Reflector(new THREE.PlaneGeometry(40, 40), {textureWidth: w >> 1, textureHeight: h >> 1, multisample: 0, clipBias: 0.002, shader: {name: 'Lake', uniforms: {color: {value: null}, tDiffuse: {value: null}, textureMatrix: {value: null}, uT: {value: 0}},
-    vertexShader: 'uniform mat4 textureMatrix; varying vec4 q; varying vec3 wp; void main(){q=textureMatrix*vec4(position,1.); wp=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uT; varying vec4 q; varying vec3 wp;
-      vec2 g(vec2 p,vec2 d,float f,float s,float a){return d*a*cos(dot(p,d)*f+uT*s);}
-      void main(){vec2 p=wp.xz; p+=.12*sin(p.yx*3.1+uT*.4); float r=length(wp.xz*vec2(.9,1.));
-        vec2 n=g(p,vec2(.15,.99),17.,1.9,.4)+g(p,vec2(-.45,.89),29.,-2.3,.3)+g(p,vec2(.6,.8),11.,1.3,.35)+g(p,vec2(.9,.43),41.,2.9,.14);
-        n+=normalize(wp.xz)*cos(r*24.-uT*4.)*.35*exp(-abs(r-1.3)*2.5);
-        float dist=length(cameraPosition-wp); vec3 V=(cameraPosition-wp)/dist; vec3 N=normalize(vec3(n.x*.06,1.,n.y*.06)); float F=.05+.95*pow(1.-max(dot(V,N),0.),3.);
-        vec2 uv=q.xy/q.w+n*vec2(.012,.03); vec3 refl=texture2D(tDiffuse,clamp(uv,.001,.999)).rgb;
-        gl_FragColor=vec4(vec3(.022,.010,.005)+refl*clamp(F*1.5+.12,.0,.95),1.);}`}} as ConstructorParameters<typeof Reflector>[1]);
-  (lake as unknown as {getRenderTarget: () => THREE.WebGLRenderTarget}).getRenderTarget().texture.type = THREE.HalfFloatType;
+  const {lake, uT} = makeLake(w, h);
   lake.rotation.x = -Math.PI / 2; scene.add(lake);
   const M = new THREE.Matrix4(), V = new THREE.Vector3(), pose = (t: number) => { // floating pose of the pack
     const up = smooth(0.35, 1.9, t); O.position.set(0.02 * up, lerp(0.455 + 0.5, 1.63, up) + 0.018 * Math.sin(t * 2) * up, lerp(-0.13, 0.02, up)); O.rotation.set(0.1 * up, 0.12 - 0.26 * up + 0.07 * t * up, -0.2 * up * (1 - 0.5 * smooth(2.5, 4, t))); O.scale.setScalar(1); O.updateMatrix(); return O;
@@ -230,54 +241,39 @@ export const beatIsland = ({renderer, maps, w, h}: Ctx): Beat => {
   }};
 };
 
-/* 4 ── the portrait in a gold frame beside the pack. The photo is shown as it is: only split into layers for depth */
-export const beatPortrait = ({renderer, maps}: Ctx): Beat => {
-  const scene = new THREE.Scene(), r = rng(19), bg = backdrop(scene);
-  scene.environment = makeEnv(renderer, 0x3a2614, [{pos: [-5, 1, 3], size: [3, 8], color: 0xfff0d8, power: 3}, {pos: [5, 1.5, 1], size: [2.5, 8], color: 0xffc27a, power: 4}, {pos: [0, 6, 2], size: [6, 3], color: 0xffe9cc, power: 3.5}, {pos: [-1.5, 3.4, 6], size: [2.4, 1.2], color: 0xffe2b4, power: 1.6}]); scene.environmentIntensity = 0.85;
-  const L = lights(scene, [-3, 4.5, 5], 0xffecd2, 2.4, 0.6, [0xffdcb4, 0.8], 1.9);
-  // photo area in pixels of the 1334x2000 original, mapped to the frame opening
-  const [px, py, pw, ph] = [325, 470, 660, 1130], oh = 1.94, ow = (oh * pw) / ph, stand = new THREE.Group(); scene.add(stand);
-  // undoes the film tone curve, so skin and fabric keep the colours of the photo
-  const photo = (map: THREE.Texture, transparent: boolean) => new THREE.ShaderMaterial({uniforms: {map: {value: map}}, transparent, depthWrite: !transparent, vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 v; uniform sampler2D map; void main(){vec4 t=texture2D(map,v); if(t.a<.004) discard;
+/* 4 ── the founder standing in the same studio, behind the podium. The cut-out photo itself is not altered */
+export const beatFounder = (ctx: Ctx): Beat => {
+  const {maps} = ctx, {scene, L, box, cup, gobo, dust, ds, plant} = studioSet(ctx);
+  plant.position.set(-0.3, 0.02, -0.05); plant.rotation.y = 0; gobo.position.y += 0.42; gobo.position.x -= 0.1;
+  cup.group.scale.setScalar(0.3); cup.group.position.set(-0.33, 0, 0.3); cup.group.rotation.y = Math.PI + 0.5; box.group.scale.setScalar(0.66);
+  // photo pixels -> world units
+  const [px, py, pw, ph] = [340, 560, 610, 1430], k = 0.00152, man = new THREE.Group(); man.position.set(0.0, -0.46, -0.76); scene.add(man);
+  const pg = new THREE.PlaneGeometry(pw * k, ph * k, 80, 160); pg.translate((px + pw / 2 - 660) * k, (ph * k) / 2, 0);
+  const pu = pg.attributes.uv; for (let i = 0; i < pu.count; i++) pu.setXY(i, (px + pw * pu.getX(i)) / 1334, 1 - (py + ph * (1 - pu.getY(i))) / 2000);
+  const im = maps.relief.image as HTMLImageElement, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const cx = c.getContext('2d')!; cx.drawImage(im, 0, 0); const rd = cx.getImageData(0, 0, c.width, c.height).data, pp = pg.attributes.position;
+  for (let i = 0; i < pp.count; i++) pp.setZ(i, 0.07 * (rd[4 * (Math.min(c.height - 1, Math.round((1 - pu.getY(i)) * c.height)) * c.width + Math.min(c.width - 1, Math.round(pu.getX(i) * c.width)))] / 255));
+  // inverse film curve keeps skin and fabric true; the set only adds a warm tint, soft side light on the dress and shade near the floor
+  const pm = new THREE.ShaderMaterial({uniforms: {map: {value: maps.person}, relief: {value: maps.relief}}, transparent: true, depthWrite: false, vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 v; uniform sampler2D map,relief; void main(){vec4 t=texture2D(map,v); if(t.a<.004) discard;
       mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
-      vec3 y=clamp(inverse(B)*(mix(vec3(dot(t.rgb,vec3(.2126,.7152,.0722))),t.rgb,1.1)*.93),0.,.93), a=1.-.983729*y, b=.0245786-.432951*y, c=-(.000090537+.238081*y);
-      gl_FragColor=vec4(max(inverse(A)*((-b+sqrt(b*b-4.*a*c))/(2.*a)),0.),t.a);}`});
-  const uvCrop = (g: THREE.BufferGeometry, k = 1) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (px + pw * (0.5 + (u.getX(i) - 0.5) * k)) / 1334, 1 - (py + ph * (0.5 - (u.getY(i) - 0.5) * k)) / 2000); return g; };
-  const back = new THREE.Mesh(uvCrop(new THREE.PlaneGeometry(ow + 0.02, oh + 0.02)), photo(maps.backdrop, false)); back.position.z = -0.2; stand.add(back);
-  const pg = uvCrop(new THREE.PlaneGeometry(ow, oh, 80, 140)), c = document.createElement('canvas'), im = maps.relief.image as HTMLImageElement; c.width = im.width; c.height = im.height;
-  const cx = c.getContext('2d')!; cx.drawImage(im, 0, 0); const rd = cx.getImageData(0, 0, c.width, c.height).data, pp = pg.attributes.position, pu = pg.attributes.uv;
-  for (let i = 0; i < pp.count; i++) pp.setZ(i, 0.075 * (rd[4 * (Math.min(c.height - 1, Math.round((1 - pu.getY(i)) * c.height)) * c.width + Math.min(c.width - 1, Math.round(pu.getX(i) * c.width)))] / 255));
-  const person = new THREE.Mesh(pg, photo(maps.person, true)); person.position.z = -0.04; stand.add(person);
-  // moulded gold frame
-  const rr = (w: number, h: number, q: number, s: THREE.Path) => { s.moveTo(-w / 2 + q, -h / 2); s.lineTo(w / 2 - q, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + q); s.lineTo(w / 2, h / 2 - q); s.quadraticCurveTo(w / 2, h / 2, w / 2 - q, h / 2); s.lineTo(-w / 2 + q, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - q); s.lineTo(-w / 2, -h / 2 + q); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + q, -h / 2); return s; };
-  const metal = new THREE.MeshPhysicalMaterial({color: 0xe0a648, metalness: 0.92, roughness: 0.36, clearcoat: 0.35, clearcoatRoughness: 0.2});
-  const ring = (w: number, h: number, t: number, z: number, d: number, b: number) => { const s = rr(w + t * 2, h + t * 2, 0.05 + t, new THREE.Shape()) as THREE.Shape; s.holes.push(rr(w, h, 0.05, new THREE.Path())); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 14}), metal); m.position.z = z; m.castShadow = m.receiveShadow = true; stand.add(m); };
-  ring(ow - 0.03, oh - 0.03, 0.028, -0.2, 0.24, 0.01); ring(ow + 0.045, oh + 0.045, 0.036, -0.12, 0.2, 0.014);
-  // stage
-  const stage = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [1.02, 0], [1.05, -0.012], [1.055, -0.03], [1.055, -0.13], [1.2, -0.13], [1.225, -0.145], [1.225, -0.6], [0, -0.6]].map((p) => new THREE.Vector2(p[0], p[1])), 140), new THREE.MeshPhysicalMaterial({color: 0x2a140a, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.12, side: THREE.DoubleSide})); stage.castShadow = stage.receiveShadow = true; stage.position.y = -1.05; scene.add(stage);
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(1.056, 0.009, 10, 160), metal); trim.rotation.x = Math.PI / 2; trim.position.y = -1.08; scene.add(trim);
-  const box = makeBox(maps); box.group.scale.setScalar(0.74); scene.add(box.group);
-  const nb = 70, beans = instanced(beanGeo(), beanMat(), nb); scene.add(beans);
-  for (let i = 0; i < nb; i++) { const a = r() * 6.28, d = 0.3 + 0.68 * Math.sqrt(r()), x = Math.cos(a) * d, z = Math.sin(a) * d, no = (Math.abs(x - 0.37) < 0.3 && Math.abs(z - 0.55) < 0.24) || (Math.abs(z) < 0.2 && Math.abs(x) < 0.68); O.position.set(x, -1.03, z); O.rotation.set((r() - 0.5) * 0.8 + (r() > 0.5 ? Math.PI : 0), r() * 6.28, (r() - 0.5) * 0.5); O.scale.setScalar(no ? 0 : 0.07 + r() * 0.015); put(beans, i); }
-  const nl = 64, leaves = instanced(leafGeo(), leafMat(), nl), nf = 13, flowers = instanced(flowerGeo(), new THREE.MeshPhysicalMaterial({color: 0xfff6ea, roughness: 0.55, side: THREE.DoubleSide}), nf), hearts = instanced(beadGeo(), goldMat(), nf); scene.add(leaves, flowers, hearts);
-  const spot = (i: number) => i % 3 === 0 ? [0.68, 0.02] : [-0.6, 0.14];
-  for (let i = 0; i < nl; i++) { const [x, z] = spot(i); O.position.set(x + (r() - 0.5) * 0.2, -1.05 + r() * 0.05, z + (r() - 0.5) * 0.2); O.rotation.set((r() - 0.35) * 1.5, r() * 6.28, (r() - 0.5) * 1.5); O.scale.setScalar(0.2 + r() * 0.17); put(leaves, i); }
-  const FL = Array.from({length: nf}, (_, i) => { const [x, z] = spot(i); return [x + (r() - 0.5) * 0.3, -0.97 + r() * 0.24, z + 0.1 + r() * 0.12, 0.075 + r() * 0.035, r(), r() - 0.5]; });
-  const n = 420, beads = instanced(beadGeo(), goldMat(), n); scene.add(beads); const S = Array.from({length: n}, () => [r(), r(), r(), r(), r()]);
+      float l=dot(t.rgb,vec3(.2126,.7152,.0722)), y01=(1.-v.y)*2000.; vec3 c=pow(max(mix(vec3(l),t.rgb,1.1),0.),vec3(1.1))*vec3(1.02,.925,.79);
+      vec3 y=clamp(inverse(B)*c,0.,.93), a=1.-.983729*y, b=.0245786-.432951*y, d=-(.000090537+.238081*y);
+      vec3 o=max(inverse(A)*((-b+sqrt(b*b-4.*a*d))/(2.*a)),0.);
+      float dress=smoothstep(860.,960.,y01), gx=texture2D(relief,v+vec2(.02,0.)).r-texture2D(relief,v-vec2(.02,0.)).r;
+      o*=mix(1.,clamp(1.02+gx*.8,.5,1.35),dress)*mix(1.,.42,smoothstep(1300.,1950.,y01));
+      gl_FragColor=vec4(o,t.a);}`});
+  const person = new THREE.Mesh(pg, pm); person.castShadow = true; person.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: maps.person, alphaTest: 0.5, side: THREE.DoubleSide}); person.renderOrder = 1; man.add(person);
+  // real window and leaf shadows from the set land on the dress, never on the face
+  const sm = new THREE.ShadowMaterial({color: 0x1c0e06, opacity: 0.34}); sm.depthWrite = false;
+  sm.onBeforeCompile = (q) => { q.uniforms.pmap = {value: maps.person};
+    q.vertexShader = q.vertexShader.replace('void main() {', 'varying vec2 pv;\nvoid main() { pv = uv;');
+    q.fragmentShader = q.fragmentShader.replace('void main() {', 'varying vec2 pv; uniform sampler2D pmap;\nvoid main() {').replace('opacity * ( 1.0 - getShadowMask() )', `opacity * texture2D(pmap, pv).a * smoothstep(870., 1010., (1. - pv.y) * 2000.) * (1. - getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, 1., directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]))`); };
+  const veil = new THREE.Mesh(pg, sm); veil.receiveShadow = true; veil.position.z = 0.09; veil.renderOrder = 2; man.add(veil);
   return {scene, ...L, update: (t) => {
-    bg.a.value.setRGB(0.24, 0.13, 0.07); bg.b.value.setRGB(0.012, 0.006, 0.004); bg.c.value.set(0, 0.1); bg.k.value = 1.4;
-    const e = 1 - Math.exp(-t * 1.7);
-    stand.rotation.y = lerp(0.62, -0.07, e) - 0.035 * t; stand.position.set(-0.04, 0, -0.05);
-    box.group.position.set(0.37, -1.05 + 0.37 + 0.5 * (1 - smooth(0, 1.15, t)), 0.55); box.group.rotation.y = lerp(-1.6, -0.2, 1 - Math.exp(-t * 2)) + 0.04 * t;
-    scene.environmentRotation.y = -0.15 + 0.1 * t;
-    FL.forEach((f, i) => { const k = clamp((t - 0.5 - f[4]) / 0.7), g = k <= 0 ? 0 : 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); O.position.set(f[0], f[1], f[2]); O.rotation.set(-0.35 + f[5] * 0.6, f[5] * 1.2, f[4] * 6); O.scale.setScalar(f[3] * g); put(flowers, i); O.scale.setScalar(f[3] * g * 0.13); put(hearts, i); });
-    flowers.instanceMatrix.needsUpdate = hearts.instanceMatrix.needsUpdate = true;
-    S.forEach((s, i) => { // gold orbits the frame and never crosses in front of the photo
-      const a = s[0] * 6.2832 + t * (0.5 + 0.4 * s[1]), R = 0.86 + 0.3 * s[2] + 0.1 * s[3], x = Math.cos(a) * R, z = Math.sin(a) * R * 0.75, y = -1 + ((s[3] * 2.5 + t * (0.18 + 0.2 * s[1])) % 2.5), front = z > -0.25 && Math.abs(x) < 0.74;
-      O.rotation.set(0, 0, 0); O.position.set(x, y, z); O.scale.setScalar(front ? 0 : 0.0025 + 0.013 * s[4] ** 4); put(beads, i); });
-    beads.instanceMatrix.needsUpdate = true;
-    const d = 6.15 - 0.62 * smooth(-0.6, 3.6, t);
-    return {pos: [0.22 - 0.1 * t, 0.12, d], look: [0, -0.06, 0], fov: 28, focus: d - 0.08, lens: 0.011, exposure: 1.0, bloomFrom: 5};
+    const land = smooth(0, 1.15, t); box.group.position.set(0.37, 0.33 + 0.5 * (1 - land), 0.2); box.group.rotation.set(0, lerp(-1.9, -0.22, 1 - Math.exp(-t * 1.9)) + 0.03 * t, 0);
+    gobo.rotation.z = 0.02 * Math.sin(t * 1.3); cup.ripple(0.004, t);
+    ds.forEach((d, i) => { const a = d[1] * 6.28 + t * 0.15, x = Math.cos(a) * (0.35 + d[2] * 0.7), z = Math.sin(a) * 0.9; O.rotation.set(0, 0, 0); O.position.set(x, ((d[3] * 2.2 + t * 0.09 * (0.5 + d[0])) % 2.2), z); O.scale.setScalar(z > -0.75 && Math.abs(x) < 0.42 ? 0 : 0.0015 + 0.0045 * d[2] * d[2]); put(dust, i); }); dust.instanceMatrix.needsUpdate = true;
+    const e = smooth(-0.8, 4.4, t), d = lerp(5.1, 5.75, e);
+    return {pos: [lerp(0.6, -0.1, e), lerp(0.78, 0.86, e), d], look: [0, lerp(1.0, 0.92, e), -0.2], fov: 28, focus: d + 0.2, lens: 0.014, exposure: 1.0, bloomFrom: 2.2};
   }};
 };

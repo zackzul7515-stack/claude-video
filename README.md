@@ -25,11 +25,11 @@ The `ReviewGuides` composition draws that box on screen (`npm run studio`).
 
 # Golden Bliss – 3D product film
 
-Finished video: `renders/golden-bliss.mp4` (1080x1920, 24 fps, 17.7 s, first version without the portrait).
+Finished video: `renders/golden-bliss.mp4` (1080x1920, 24 fps, 17.7 s, first version without the founder scene).
 
 | Path | What it is |
 | --- | --- |
-| `src/golden/beats.ts` | The five Three.js scenes: stone podium, macro, latte swirl, framed portrait, bean island |
+| `src/golden/beats.ts` | The five Three.js scenes: stone podium, macro, latte swirl, founder in the studio, bean island |
 | `src/golden/engine.ts` | Cut times and the multi-sample renderer (depth of field, soft shadows, motion blur) |
 | `src/golden/GoldenBliss.tsx` | All the words and the end card (Remotion) |
 | `scripts/make_box_textures.py` | Turns the four box photos into flat textures |

@@ -3,7 +3,7 @@ import wave
 from pathlib import Path
 import numpy as np
 SR, FPS = 48000, 24
-CUT = [c / FPS for c in (0, 53, 134, 217, 301, 447)]; DUR = 508 / FPS
+CUT = [c / FPS for c in (0, 53, 134, 217, 325, 471)]; DUR = 532 / FPS
 N = int(DUR * SR); mix = np.zeros((N, 2)); wet = np.zeros((N, 2)); rnd = np.random.default_rng(4)
 def add(x, at, gain=1., pan=0., send=.3):
     i = int(at * SR); x = x[:max(0, N - i)]; s = np.stack([x * np.cos((pan + 1) * np.pi / 4), x * np.sin((pan + 1) * np.pi / 4)], 1) * gain * 1.41
