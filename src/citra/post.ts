@@ -12,7 +12,7 @@ export class Accumulator {
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1));
   private scene = new THREE.Scene();
-  private add = pass('varying vec2 v;uniform sampler2D m;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(m,v).rgb,vec3(24.))*k,1.);}',
+  private add = pass('varying vec2 v;uniform sampler2D m;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(m,v).rgb,vec3(7.))*k,1.);}',
     {m: {value: null}, k: {value: 1}}, {blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation});
   private down = pass(`varying vec2 v;uniform sampler2D m;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);
     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float w=(x==0?2.:1.)*(y==0?2.:1.);c+=w*texture2D(m,v+vec2(x,y)*px).rgb;}c/=16.;
@@ -32,7 +32,8 @@ export class Accumulator {
     const o = {type: THREE.HalfFloatType, generateMipmaps: false};
     this.one = new THREE.WebGLRenderTarget(w, h, {...o, stencilBuffer: true});
     this.sum = new THREE.WebGLRenderTarget(w, h, {type: THREE.FloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
-    for (let i = 1; i < 8; i++) this.mips.push(new THREE.WebGLRenderTarget(Math.ceil(w / 2 ** i), Math.ceil(h / 2 ** i), {...o, depthBuffer: false}));
+    const levels = Math.round(7 + Math.log2(w / 1080)); // same glow size at any resolution
+    for (let i = 1; i <= levels; i++) this.mips.push(new THREE.WebGLRenderTarget(Math.ceil(w / 2 ** i), Math.ceil(h / 2 ** i), {...o, depthBuffer: false}));
     r.getContext().getExtension('EXT_float_blend');
     r.getContext().getExtension('OES_texture_float_linear');
     this.quad.frustumCulled = false;

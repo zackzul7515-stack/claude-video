@@ -10,7 +10,7 @@ export const CitraLogo: React.FC<{quality: number; scale: number}> = ({quality, 
   const frame = useCurrentFrame();
   const {delayRender, continueRender} = useDelayRender();
   useLayoutEffect(() => {
-    const h = delayRender(`3D frame ${frame}`, {timeoutInMilliseconds: 240000});
+    const h = delayRender(`3D frame ${frame}`, {timeoutInMilliseconds: 900000});
     scene.current ??= new CitraScene(canvas.current!, Math.round(1080 * scale), Math.round(1920 * scale), quality);
     scene.current.render(frame);
     continueRender(h);

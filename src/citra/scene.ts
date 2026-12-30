@@ -105,15 +105,14 @@ const metal = (color: string, roughness: number, extra: THREE.MeshPhysicalMateri
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vObj;uniform float uGrow;uniform vec3 uRoot;uniform float uBump;${NOISE}`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness*(.85+.1*n3(vObj*2.)+.1*n3(vObj*vec3(90.,90.,12.)));`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness*(.9+.1*n3(vObj*vec3(90.,90.,12.)));`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        if(uBump>0.){vec3 q=vObj*vec3(1.5,1.5,.6)+7.;float e=.05,b0=n3(q);
-        vec3 gr=vec3(n3(q+vec3(e,0,0))-b0,n3(q+vec3(0,e,0))-b0,0.)/e;
+        if(uBump>0.){vec2 q=vObj.xy*2.6;
+        vec2 gr=vec2(cos(q.x+1.3*sin(q.y*.8+1.))+.5*cos(q.x*2.1-q.y*1.4+2.),cos(q.y*1.1+1.2*sin(q.x*.9))-.4*cos(q.x*2.1-q.y*1.4+2.))*.75;
         normal=normalize(normal-uBump*gr.x*normalize(dFdx(vObj.x)*vec3(1,0,0)+dFdy(vObj.x)*vec3(0,1,0)+1e-6)-uBump*gr.y*normalize(dFdx(vObj.y)*vec3(1,0,0)+dFdy(vObj.y)*vec3(0,1,0)+1e-6));}`)
       .replace('#include <clipping_planes_fragment>', grow ? `#include <clipping_planes_fragment>
         float gd=distance(vObj,uRoot)-uGrow;
-        float gn=n3(vObj*13.)*.55+n3(vObj*34.)*.45;
-        if(gd+gn*.42>.2)discard;` : '#include <clipping_planes_fragment>');
+        if(gd>-.22&&gd+(n3(vObj*13.)*.55+n3(vObj*34.)*.45)*.42>.2)discard;` : '#include <clipping_planes_fragment>');
   };
   m.customProgramCacheKey = () => (grow ? 'grow' : 'metal');
   return m;
@@ -202,6 +201,7 @@ export class CitraScene {
   private dust: THREE.InstancedMesh;
   private bg: THREE.ShaderMaterial;
   private grow: Metal[] = [];
+  private solid: Metal[] = [];
   private spot = new THREE.PointLight('#ffd9a0', 0, 0, 2);
 
   constructor(canvas: HTMLCanvasElement, private w: number, private h: number, private quality = 1) {
@@ -233,9 +233,9 @@ export class CitraScene {
     const goldM = metal(GOLD, 0.2, {}, true);
     redM.side = goldM.side = THREE.DoubleSide;
     this.grow = [redM, goldM];
+    this.solid = [metal(RED, 0.24, {clearcoat: 0.7, clearcoatRoughness: 0.08}), metal(GOLD, 0.2)];
     const inMirror = (m: Metal, color: string) => {
       const c = metal(color, 0.3);
-      c.side = THREE.DoubleSide;
       Object.assign(c, {stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc});
       return c;
     };
@@ -387,7 +387,12 @@ export class CitraScene {
     const S = this.scene, P = this.ribbons;
     this.plate.visible = false;
     for (const g of this.glyphs) g.visible = false;
-    for (const k in this.pieces) this.place(k, null);
+    for (const k in this.pieces) {
+      this.place(k, null);
+      this.pieces[k].mesh.material = this.solid[k === 'gold' ? 1 : 0];
+    }
+    P.red.mesh.material = this.solid[0];
+    P.gold.mesh.material = this.solid[1];
     this.bits.visible = false;
     for (const m of this.grow) {
       m.u.uGrow.value = 99;
@@ -429,6 +434,7 @@ export class CitraScene {
       const u = prog(t, T.macro, T.orbit);
       const g = mix(0.75, 3.5, Math.pow(prog(u, 0, 0.92), 1.15));
       this.grow.forEach((m) => { m.u.uGrow.value = g; m.u.uRoot.value.copy(ROOT); m.u.uBump.value = 0.3; });
+      for (const k of EMBLEM) this.pieces[k].mesh.material = this.grow[k === 'gold' ? 1 : 0];
       for (const k of EMBLEM) this.place(k, I);
       this.put(P.red.mesh, P.red.mirror, null);
       this.put(P.gold.mesh, P.gold.mirror, null);
@@ -449,7 +455,7 @@ export class CitraScene {
       env.set(0.1 - 0.25 * u, -0.5 + u * 0.9, 0);
       S.environmentIntensity = 0.72;
       mood('#2a1512', '#0b0506', 0.9, 0.5, 0.5);
-      shot = {pos: look.clone().addScaledVector(dir, dist), look, up: V(0.55, 1, 0.1), fov: 30, focus: dist - 0.05 + push, lens: 0.075, samples: 44};
+      shot = {pos: look.clone().addScaledVector(dir, dist), look, up: V(0.55, 1, 0.1), fov: 30, focus: dist - 0.05 + push, lens: 0.075, samples: push > 0 ? 48 : 28};
     } else if (t < T.land) {
       // 3. rings orbit the emblem, then 4. everything is thrown into a swirl above the plate
       const u = prog(t, T.orbit, T.swirl), w = prog(t, T.swirl, T.land), sw = inOut(w), out = outQ(u);
@@ -490,7 +496,7 @@ export class CitraScene {
       const orb = 0.15 * u - 0.7 * inOut(w);
       shot = {
         pos: V(Math.sin(orb) * z, mix(-0.4, 4 * sw, w) + Math.sin(w * 3) * 1.5, Math.cos(orb) * z), look: V(0, -0.3 - 1.2 * sw, 0),
-        up: V(0.12 * u + 0.7 * inOut(w), 1, 0), fov: FOV, focus: z, lens: mix(0.5, 0.36, u), samples: w > 0 ? 36 : 28,
+        up: V(0.12 * u + 0.7 * inOut(w), 1, 0), fov: FOV, focus: z, lens: mix(0.5, 0.36, u), samples: w > 0 || u < 0.25 ? 48 : 24,
       };
     } else {
       // 5-7. on the plate
@@ -531,7 +537,7 @@ export class CitraScene {
         const pos = V(mix(-6.4, -8.2, u), mix(-7.6, -6.3, e), mix(3.0, 5.0, u));
         env.set(-1.25 + 0.25 * u, 0.2 + u * 0.7, 0.2);
         mood('#4a1c14', '#140709', 1, 0.95);
-        shot = {pos, look, up: V(0, 0, 1), fov: 30, focus: pos.distanceTo(look) + 0.2, lens: 0.075, samples: 40};
+        shot = {pos, look, up: V(0, 0, 1), fov: 30, focus: pos.distanceTo(look) + 0.2, lens: 0.075, samples: t < T.land + 0.3 || (t > T.petalHit - 0.35 && t < T.petalHit + 0.15) ? 48 : 28};
       } else {
         const u = prog(t, T.letters, T.flip), rise = inOut(prog(t, T.flip - 0.7, T.flip + 0.75)), s = inOut(prog(u, 0, 0.85));
         const x = mix(-2.6, 3.5, s);
@@ -547,9 +553,10 @@ export class CitraScene {
         this.spot.position.set(mix(-13, 13, sweep), 2.2, 4.5);
         this.spot.intensity = 260 * Math.sin(Math.PI * sweep);
         const f = pos.distanceTo(look);
-        shot = {pos, look, up: V(0, mix(0.001, 1, rise), 1 - rise), fov: mix(30, FOV, rise), focus: f + 0.2 * (1 - rise), lens: mix(0.085, 0.12, rise), samples: t > T.settle + 0.1 ? 14 : t > T.flip ? 30 : 56};
+        shot = {pos, look, up: V(0, mix(0.001, 1, rise), 1 - rise), fov: mix(30, FOV, rise), focus: f + 0.2 * (1 - rise), lens: mix(0.085, 0.12, rise), samples: t > T.settle + 0.1 ? 20 : t > T.flip ? 44 : 64};
       }
     }
+    this.spot.visible = this.spot.intensity > 0; // an unlit light still costs shading time
     // sparse gold flecks for depth
     const R = rng(21), M = new THREE.Matrix4();
     const f = shot.pos.clone().sub(shot.look).normalize();
