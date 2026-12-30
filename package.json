@@ -5,7 +5,9 @@
     "studio": "remotion studio",
     "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4",
     "render:citra": "remotion render src/index.ts Citra out/citra-intro.mp4 --crf=14 --gl=swangle --timeout=300000",
-    "render:citra-vertical": "remotion render src/index.ts CitraVertical out/citra-intro-vertical.mp4 --crf=14 --gl=swangle --timeout=300000"
+    "render:citra-vertical": "remotion render src/index.ts CitraVertical out/citra-intro-vertical.mp4 --crf=14 --gl=swangle --timeout=300000",
+    "render:citra-4k": "remotion render src/index.ts Citra out/citra-intro-4k.mp4 --crf=14 --gl=swangle --timeout=300000 --scale=2",
+    "render:citra-vertical-4k": "remotion render src/index.ts CitraVertical out/citra-intro-vertical-4k.mp4 --crf=14 --gl=swangle --timeout=300000 --scale=2"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.0",

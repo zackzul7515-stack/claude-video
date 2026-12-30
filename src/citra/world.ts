@@ -20,7 +20,8 @@ const PY = (y: number) => (LOGO.cy - y) * LOGO.k;
 
 export type World = {render: (f: number) => void; dispose: () => void};
 
-export const createWorld = (canvas: HTMLCanvasElement, W: number, H: number, logoMap: THREE.Texture): World => {
+export const createWorld = (canvas: HTMLCanvasElement, baseW: number, baseH: number, maps: {red: THREE.Texture; gold: THREE.Texture}, dpr = 1): World => {
+  const W = Math.round(baseW * dpr), H = Math.round(baseH * dpr);
   const renderer = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
@@ -483,8 +484,10 @@ export const createWorld = (canvas: HTMLCanvasElement, W: number, H: number, log
 
   // ---- logo ----------------------------------------------------------------------------------------------------
   {
-    logoMap.colorSpace = THREE.SRGBColorSpace;
-    logoMap.anisotropy = 8;
+    for (const m of [maps.red, maps.gold]) {
+      m.colorSpace = THREE.SRGBColorSpace;
+      m.anisotropy = 8;
+    }
     const root = add(new THREE.Group());
     root.position.set(LOGO.x, LOGO.y, LOGO.z);
     const box = (n: string) => {
@@ -496,6 +499,7 @@ export const createWorld = (canvas: HTMLCanvasElement, W: number, H: number, log
     const LEAF = [250, 605];
     for (const p of logo.pieces) {
       const swoosh = p.name.startsWith('swoosh');
+      const logoMap = p.gold ? maps.gold : maps.red;
       const isLeaf = p.name.startsWith('leaf');
       const [x0, x1, y0, y1] = box(p.name);
       const pivot = isLeaf ? LEAF : [(x0 + x1) / 2, (y0 + y1) / 2];
@@ -662,6 +666,7 @@ export const createWorld = (canvas: HTMLCanvasElement, W: number, H: number, log
   comp.addPass(new RenderPass(scene, cam));
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.4, 0.55, 1.0);
   comp.addPass(bloom);
+  bloom.setSize(baseW, baseH); // same glow size at every output resolution
   comp.addPass(new OutputPass());
   updates.push((f) => {
     bloom.strength = f < T.through ? 0.42 : lerp(0.5, 0.26, prog(f, 360, 470));

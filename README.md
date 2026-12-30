@@ -28,16 +28,17 @@ The `ReviewGuides` composition draws that box on screen (`npm run studio`).
 # CITRA – 3D logo intro
 
 Finished videos: `renders/citra-intro.mp4` (1920x1080) and `renders/citra-intro-vertical.mp4` (1080x1920), 20 s, 30 fps.
+4K masters: `renders/citra-intro-4k.mp4` (3840x2160) and `renders/citra-intro-vertical-4k.mp4` (2160x3840).
 
 | Path | What it is |
 | --- | --- |
 | `assets/citra/logo.jpg` | The original artwork |
-| `scripts/trace_logo.py` | Traces the artwork into vector shapes → `src/citra/logo.json`, plus its colours → `public/citra/logo-map.png` |
+| `scripts/trace_logo.py` | Traces the artwork into vector shapes → `src/citra/logo.json`, plus its colours → `public/citra/logo-map*.png` |
 | `scripts/make_citra_music.py` | Synthesises the original music → `public/citra/music.wav` |
 | `src/citra/timing.ts` | Every cue: scenes, drum hits, camera path |
 | `src/citra/world.ts`, `textures.ts` | The Three.js world: wayang kulit screen, wau bulan, rebana ubi, sea, sky, logo |
 | `src/citra/Words.tsx` | The Remotion words: scene titles (`TITLES`), name and motto |
 
 - **Scene titles:** edit `TITLES` in `src/citra/Words.tsx`.
-- **Render:** `npm install && npm run render:citra` (or `render:citra-vertical`).
+- **Render:** `npm install && npm run render:citra` (or `render:citra-vertical`). Add `-4k` to either name for true 4K.
 - **Python** needs `numpy`, `scipy` and `opencv-python-headless`; only for re-tracing the logo or changing the music.

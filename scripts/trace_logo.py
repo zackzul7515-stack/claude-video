@@ -2,7 +2,7 @@
 import json, os
 import cv2
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 
 K = 4  # supersampling
 im = cv2.imread('assets/citra/logo.jpg')
@@ -93,15 +93,22 @@ out.sort(key=lambda l: (l['line'], l['x']))
 os.makedirs('src/citra', exist_ok=True); os.makedirs('public/citra', exist_ok=True)
 json.dump({'w': W, 'h': H, 'pieces': pieces, 'letters': out}, open('src/citra/logo.json', 'w'), separators=(',', ':'))
 
-# colour map: push clean interior colour out past the edges so bevels never pick up paper white
-inner = cv2.erode(np.isin(lab, [i for i in range(1, n) if st[i][1] < 630]).astype('uint8'), np.ones((3, 3), 'uint8'), iterations=2)
-col, wgt, res = im.astype('float32') * inner[..., None], inner.astype('float32'), None
-res = im.astype('float32') * inner[..., None]; done = inner.astype(bool).copy()
-for s in (1.5, 3, 6, 12, 40):
-    b = cv2.GaussianBlur(col, (0, 0), s); w = cv2.GaussianBlur(wgt, (0, 0), s)
-    ok = (~done) & (w > .02)
-    res[ok] = b[ok] / w[ok][:, None]; done |= ok
-cv2.imwrite('public/citra/logo-map.png', np.clip(res, 0, 255).astype('uint8'))
+# colour maps, one per metal: push clean interior colour out past the edges so bevels never pick up
+# paper white, and thin red and gold tips never pick up each other
+top = np.isin(lab, [i for i in range(1, n) if st[i][1] < 630]).astype('uint8')
+gold_area = np.isin(lab, ids['swooshGold'] + ids['leafTop']).astype('uint8') | g
+for fn, area in (('logo-map-gold', gold_area), ('logo-map', top & (1 - gold_area))):
+    inner = cv2.erode(area, np.ones((3, 3), 'uint8'), iterations=2)
+    col, wgt = im.astype('float32') * inner[..., None], inner.astype('float32')
+    res, done = col.copy(), inner.astype(bool)
+    for s in (1.5, 3, 6, 12, 40):
+        b = cv2.GaussianBlur(col, (0, 0), s); w = cv2.GaussianBlur(wgt, (0, 0), s)
+        ok = (~done) & (w > .02)
+        res[ok] = b[ok] / w[ok][:, None]; done |= ok
+    # long thin tips lie beyond every blur: give them the nearest filled colour
+    iy, ix = distance_transform_edt(~done, return_distances=False, return_indices=True)
+    res = res[iy, ix]
+    cv2.imwrite(f'public/citra/{fn}.png', np.clip(res, 0, 255).astype('uint8'))
 print([(p['name'], len(p['shapes']), sum(len(s['outer']) for s in p['shapes'])) for p in pieces]); print(len(out), os.path.getsize('src/citra/logo.json'))
 
 prev = np.full((H * 2, W * 2, 3), 255, 'uint8')

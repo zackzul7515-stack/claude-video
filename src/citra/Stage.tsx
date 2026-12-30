@@ -14,9 +14,11 @@ export const Stage: React.FC = () => {
   useEffect(() => {
     let w: World | null = null;
     let off = false;
-    new THREE.TextureLoader().loadAsync(staticFile('citra/logo-map.png')).then((t) => {
+    const load = (n: string) => new THREE.TextureLoader().loadAsync(staticFile(`citra/${n}.png`));
+    Promise.all([load('logo-map'), load('logo-map-gold')]).then(([red, gold]) => {
       if (off || !ref.current) return;
-      w = createWorld(ref.current, width, height, t);
+      // `--scale=2` raises devicePixelRatio: draw the 3D at that true resolution too
+      w = createWorld(ref.current, width, height, {red, gold}, window.devicePixelRatio);
       setWorld(w);
     });
     return () => {
@@ -31,5 +33,5 @@ export const Stage: React.FC = () => {
     continueRender(handle);
   }, [world, f, handle]);
 
-  return <canvas ref={ref} width={width} height={height} style={{width, height, display: 'block'}} />;
+  return <canvas ref={ref} style={{width, height, display: 'block'}} />;
 };
