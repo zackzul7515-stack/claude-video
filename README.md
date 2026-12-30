@@ -27,7 +27,7 @@ The `ReviewGuides` composition draws that box on screen (`npm run studio`).
 
 # CITRA – 3D logo film
 
-Finished video: `renders/citra-logo.mp4` (1080x1920, 24 fps, 14 s, H.264/AAC).
+Finished videos: `renders/citra-logo-4k.mp4` (2160x3840) and `renders/citra-logo.mp4` (1080x1920); 24 fps, 14 s, H.264/AAC.
 
 | Path | What it is |
 | --- | --- |
@@ -40,5 +40,5 @@ Finished video: `renders/citra-logo.mp4` (1080x1920, 24 fps, 14 s, H.264/AAC).
 | `src/citra/Words.tsx` | Remotion: the association's name and tagline |
 
 - **Preview:** `npm run studio`, composition `CitraLogo`. Lower `quality` and `scale` in the props panel for speed.
-- **Render:** `npm install && npm run render:citra`.
+- **Render:** `npm install && npm run render:citra` (1080p) or `npm run render:citra:4k`.
 - If a beat in `timing.ts` moves, move the matching sound in `make_citra_sound.py` too.
