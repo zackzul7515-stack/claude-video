@@ -137,7 +137,21 @@ class Ribbon {
       }
     const e = this.n * 16;
     for (let s = 1; s < 7; s++) idx.push(e, e + s + 1, e + s, e + 8, e + 8 + s, e + 8 + s + 1);
-    this.geo.setIndex(idx);
+    const turned = idx.slice();
+    for (let i = 0; i < idx.length; i += 3) [turned[i + 1], turned[i + 2]] = [idx[i + 2], idx[i + 1]];
+    this.windings = [new THREE.BufferAttribute(new Uint16Array(idx), 1), new THREE.BufferAttribute(new Uint16Array(turned), 1)];
+    this.geo.setIndex(this.windings[0]);
+  }
+  private windings: THREE.BufferAttribute[];
+  /** Signed volume: positive when every face points outwards. */
+  private volume(ix: THREE.BufferAttribute) {
+    const P = this.pos, a = V(), b = V(), c = V();
+    let v = 0;
+    for (let i = 0; i < ix.count; i += 3) {
+      a.fromArray(P, ix.getX(i) * 3);
+      v += a.dot(b.fromArray(P, ix.getX(i + 1) * 3).cross(c.fromArray(P, ix.getX(i + 2) * 3)));
+    }
+    return v;
   }
   /** at(t) gives centre, half-width vector and half-thickness vector for the free form; k blends to the logo. */
   update(k: number, at: (t: number) => [THREE.Vector3, THREE.Vector3, THREE.Vector3]) {
@@ -167,13 +181,15 @@ class Ribbon {
         P[(this.n * 16 + 8 + s) * 3 + j] = C[((this.n - 1) * 8 + s) * 3 + j];
       }
     this.geo.getAttribute('position').needsUpdate = true;
+    // rings and bars run in opposite senses: always pick the outward-facing winding
+    this.geo.setIndex(this.windings[this.volume(this.windings[0]) > 0 ? 0 : 1]);
     this.geo.computeVertexNormals();
     const n = this.geo.getAttribute('normal'), v = V();
     if (k > 0) for (let i = 0; i < n.count; i++) {
       v.fromBufferAttribute(n, i);
       const f = k * Math.abs(v.z);
       v.x += f * P[i * 3] * 0.035;
-      v.y += f * P[i * 3 + 1] * 0.11;
+      v.y += f * P[i * 3 + 1] * 0.075;
       v.normalize();
       n.setXYZ(i, v.x, v.y, v.z);
     }
