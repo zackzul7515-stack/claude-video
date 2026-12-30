@@ -3,16 +3,19 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4"
+    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4",
+    "render:citra": "remotion render src/index.ts CitraLogo out/citra-logo.mp4 --gl=swangle --crf=15"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.0",
     "@fontsource/montserrat": "^6.0.0",
     "@remotion/cli": "^4.0.551",
     "@types/react": "^19.3.4",
+    "@types/three": "^0.188.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551",
+    "three": "^0.188.0",
     "typescript": "^7.1.2"
   }
 }
