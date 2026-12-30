@@ -3,16 +3,22 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4"
+    "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4",
+    "render:citra": "remotion render src/index.ts Citra out/citra-intro.mp4 --crf=14 --gl=swangle --timeout=300000",
+    "render:citra-vertical": "remotion render src/index.ts CitraVertical out/citra-intro-vertical.mp4 --crf=14 --gl=swangle --timeout=300000"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.0",
+    "@fontsource/cinzel": "^6.0.0",
     "@fontsource/montserrat": "^6.0.0",
+    "@fontsource/source-serif-4": "^6.0.2",
     "@remotion/cli": "^4.0.551",
     "@types/react": "^19.3.4",
+    "@types/three": "^0.188.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551",
+    "three": "^0.188.0",
     "typescript": "^7.1.2"
   }
 }

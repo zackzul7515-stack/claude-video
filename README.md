@@ -22,3 +22,22 @@ Python needs `faster-whisper` and `numpy`; ffmpeg needs `zscale`.
 
 All text stays inside x 120–960, y 235–1440, clear of the TikTok and Instagram Reels interface.
 The `ReviewGuides` composition draws that box on screen (`npm run studio`).
+
+---
+
+# CITRA – 3D logo intro
+
+Finished videos: `renders/citra-intro.mp4` (1920x1080) and `renders/citra-intro-vertical.mp4` (1080x1920), 20 s, 30 fps.
+
+| Path | What it is |
+| --- | --- |
+| `assets/citra/logo.jpg` | The original artwork |
+| `scripts/trace_logo.py` | Traces the artwork into vector shapes → `src/citra/logo.json`, plus its colours → `public/citra/logo-map.png` |
+| `scripts/make_citra_music.py` | Synthesises the original music → `public/citra/music.wav` |
+| `src/citra/timing.ts` | Every cue: scenes, drum hits, camera path |
+| `src/citra/world.ts`, `textures.ts` | The Three.js world: wayang kulit screen, wau bulan, rebana ubi, sea, sky, logo |
+| `src/citra/Words.tsx` | The Remotion words: scene titles (`TITLES`), name and motto |
+
+- **Scene titles:** edit `TITLES` in `src/citra/Words.tsx`.
+- **Render:** `npm install && npm run render:citra` (or `render:citra-vertical`).
+- **Python** needs `numpy`, `scipy` and `opencv-python-headless`; only for re-tracing the logo or changing the music.
