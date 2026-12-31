@@ -38,13 +38,13 @@ const ui=[],top=[];const later=f=>ui.push(f);
 shot(5,(t,d)=>{const k=ss(0,d,t);cam(L3([13,15,30],[4,5,20],k),L3([0,3,-12],[0,3.5,-14],k),52);w.focus=V(0,0,8);w.setBall(V(0,.19,0));ex=.5;
  later(()=>{const a=eo((t-.45)/.35),s=lerp(2.6,1,a);const hit=t-.8;const sh=hit>0?Math.exp(-hit*7)*22*Math.sin(hit*60):0;const G=g.createRadialGradient(W/2,H*.4,0,W/2,H*.4,H*.5);G.addColorStop(0,`rgba(0,0,0,${.45*a})`);G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(0,0,W,H);if(t>.45)drawLogo(540+sh,770+sh*.6,960*s*(1+.02*Math.max(0,hit)),clamp((t-.45)*8));flash(hit>0?.75*Math.exp(-hit*8):0);slash((t-d+.2)/.4)})});
 // 2 roster: poster next to its cartoon
-const RO=[1,11,8,2,10,7,4,5,13,14,6,12,9,3,15,16];// the two strikers get double time and a name plate
-shot(18,(t,d)=>{const n=t/B,i=n<14?Math.floor(n):Math.min(15,14+Math.floor((n-14)/2)),u=t-(i<14?i:14+(i-14)*2)*B,id=RO[i];const a=eo(u/.16);
+const RO=[1,11,8,2,10,7,4,5,13,14,6,12,9,3,15,16];// two beats each, three for the last pair
+shot(34,(t,d)=>{const n=t/B,i=n<28?Math.floor(n/2):Math.min(15,14+Math.floor((n-28)/3)),u=t-(i<14?i*2:28+(i-14)*3)*B,id=RO[i];const a=eo(u/.16);
  cam([0,1.5,17.6-u*.45],[0,1.62,10],37);w.focus=V(0,0,11);w.shadowSpan=5;
- const land=u<.14?0:Math.exp(-(u-.14)*9)*Math.cos((u-.14)*26);const q=mix(pose({hip:[0,.82,0],lh:[.6,.7,0],rh:[-.6,.7,0],lf:[.2,.2,-.1],rf:[-.2,.25,-.2]}),sig(id),(u-.03)/.15);
- P[id].set(.42,(1-eo(u/.14))*.9,12.5,-.16,bounce(q,land),u>.44&&id%3===0?'blink':'base');ex=.6;w.ball.visible=true;w.setBall(V(-.62,.19,13),t*3,V(1,0,.3));
+ const land=u<.14?0:Math.exp(-(u-.14)*9)*Math.cos((u-.14)*26);const q=idle(mix(pose({hip:[0,.82,0],lh:[.6,.7,0],rh:[-.6,.7,0],lf:[.2,.2,-.1],rf:[-.2,.25,-.2]}),sig(id),(u-.03)/.15),u,1.5);
+ P[id].set(.42,(1-eo(u/.14))*.9,12.5,-.16,bounce(q,land),u>.7&&u<.82?'blink':'base');ex=.6;w.ball.visible=true;w.setBall(V(-.62,.19,13),t*3,V(1,0,.3));
  later(()=>{const s=lerp(.6,1,back(u/.2));g.save();g.translate(330*SC,560*SC);g.rotate(lerp(-.3,-.055,a));g.scale(s,s);const pw=560*SC,ph=747*SC;g.shadowColor='rgba(255,30,30,.9)';g.shadowBlur=50*SC;g.fillStyle='#fff';g.fillRect(-pw/2-9*SC,-ph/2-9*SC,pw+18*SC,ph+18*SC);g.shadowBlur=0;g.drawImage(posters[id-1],-pw/2,-ph/2,pw,ph);g.restore();
-  g.fillStyle=`rgba(255,255,255,${.35*Math.exp(-u*14)})`;g.fillRect(0,0,W,H);slash((t-d+.2)/.4);if(t<.2)slash((t+.2)/.4)});if(i>13)top.push(()=>{label('PENYERANG',540,1240,64,(u-.2)/.15,'#e0121c');big(PLAYERS[id].name,1380,190,(u-.12)/.2)});return'overPlayer'});
+  g.fillStyle=`rgba(255,255,255,${.35*Math.exp(-u*14)})`;g.fillRect(0,0,W,H);slash((t-d+.2)/.4);if(t<.2)slash((t+.2)/.4)});top.push(()=>big(PLAYERS[id].name,1370,180,(u-.08)/.18));return'overPlayer'});
 // 3 run out
 shot(4,(t,d)=>{const V7=[[15,-.62,0],[16,.72,.15],[1,0,1.5],[11,-1.6,1.3],[8,1.9,1.4],[14,-2.6,2.3],[7,2.7,2.2],[2,-.3,2.5],[4,-3.8,3.6],[13,3.9,3.5],[6,1.4,3.7],[12,-1.7,3.9],[3,0,5],[5,-3,5.6],[10,3,5.6],[9,1.5,6.3]];
  for(const[id,x,z]of V7)run(id,u=>[x,-3-z+u*4.7],t,{ph:id*.37,ex:id%2?'smile':'shout'});const cz=-3+t*4.7;cam([Math.sin(t*.8)*1.2,1.05,cz+5.1],[0,1.75,cz-1.5],50);w.focus=V(0,0,cz-2);w.shadowSpan=8;w.setBall(V(.05,.19,cz+.85),t*4.7/.19);ex=.85;w.keySide=1;later(()=>{slash((t+.2)/.4);slash((t-d+.2)/.4)})});
@@ -60,17 +60,17 @@ shot(5,(t,d)=>{const path=u=>[1.6*Math.sin(u*2.35+.2),2-u*4.3];const r=run(11,pa
  const mark=(id,x0,z0,tp,dir)=>{const u=t-tp;const lunge=pose({hip:[0,.55,0],hr:[.1,0,0],ch:[.25,0,-dir*.2],lf:[dir>0?.75:.2,.05,.25],rf:[dir>0?-.2:-.75,.05,.25],lh:[.65,.6,.1],rh:[-.65,.6,.1]});const wait=pose({hip:[0,.7,0],ch:[.25,0,0],lf:[.27,.05,0],rf:[-.27,.05,0],lh:[.55,.3,.3],rh:[-.55,.3,.3]});const spin=pose({hip:[0,.68,0],ch:[-.1,.6,0],hd:[0,.7,0],lh:[.6,.8,0],rh:[-.6,.8,0],lf:[.3,.05,.1],rf:[-.25,.05,-.1]});
   P[id].set(x0+dir*.9*ss(-.35,.1,u),0,z0+.25*Math.sin(clamp(u*2+1)),u>.25?dir*1.4*ss(.25,.7,u):0,seq(u,[[-.45,wait],[-.05,lunge],[.3,lunge],[.75,spin]]),u>.2?'shout':'angry')};
  mark(5,.35,-1.6,.78,-1);mark(9,-.6,-7.3,2.1,1);
- const c=path(t);w.keySide=-1;cam([c[0]*.35-1.9+t*1.1,1.0+t*.1,c[1]-4.7],[c[0]*.75,1.12,c[1]+.6],48);w.focus=V(0,0,c[1]);w.shadowSpan=8;ex=.75;w.rimS=1;later(()=>{big('GELECEK!',430,150,t>.75?(t-.75)/.2:0,{a:1-ss(1.75,1.95,t)})})});
+ const c=path(t);w.keySide=-1;cam([c[0]*.35-1.9+t*1.1,1.0+t*.1,c[1]-4.7],[c[0]*.75,1.12,c[1]+.6],48);w.focus=V(0,0,c[1]);w.shadowSpan=8;ex=.75;w.rimS=1;later(()=>{label(PLAYERS[11].name,540,590,72,(t-.3)/.18*(1-ss(2.5,2.7,t)),'#e0121c');big('GELECEK!',430,150,t>.75?(t-.75)/.2:0,{a:1-ss(1.75,1.95,t)})})});
 // 6 one-touch passing triangle
 shot(4,(t,d)=>{const ps=[[6,-1.5,.6],[7,1.6,-2.4],[13,-1.5,-5.4],[2,1.6,-8.4]],dt=.52,t0=.28;const ptn=i=>V(ps[i][1],.19,ps[i][2]);
  ps.forEach(([id,x,z],i)=>{const n=ps[i+1]||[0,-1,-14],pv=ps[i-1];const u=t-t0-i*dt;const yaw=Math.atan2(n[1]-x,n[2]-z);const fx=x-Math.sin(yaw)*.42+Math.cos(yaw)*-.08,fz=z-Math.cos(yaw)*.42;const q=u<-.45?idle(pose({hip:[0,.74,0],lf:[.2,.05,0],rf:[-.2,.05,0],lh:[.5,.3,.2],rh:[-.5,.3,.2]}),t*2.5,i):kick(u);P[id].set(fx,0,fz,yaw,u>.55?mix(q,sig(id),(u-.55)/.25):q,u>.1?'smile':'base')});
  let p,u=t-t0;const seg=Math.floor(u/dt);const f=u<0?[V(2,.19,4),ptn(0),u/.28+1]:[ptn(Math.min(3,seg)),seg<3?ptn(seg+1):V(-1,.19,-14),u/dt-Math.min(3,seg)];p=arc(f[0],f[1],u<0?0:.28,clamp(f[2]));w.setBall(p,t*24,V(1,0,.3));
  // marker chasing in vain
  const ch=u=>[.75*Math.sin(u*6-.9),.9-u*4.1];run(10,ch,t,{ex:'shout',ph:.2});
- const k=t/d;cam([lerp(.9,.3,k),lerp(3.1,2.9,k),lerp(5.6,-2.2,k)],[0,.9,lerp(-1.2,-8.6,k)],52);w.focus=V(0,0,lerp(-1,-8,k));w.shadowSpan=10;w.setTrail(q=>{if(q<t0)return null;const v=q-t0,s=Math.min(3,Math.floor(v/dt));return arc(ptn(s),s<3?ptn(s+1):V(-1,.19,-14),.28,clamp(v/dt-s))},t,.012);ex=.8});
+ const k=t/d;cam([lerp(.9,.3,k),lerp(3.1,2.9,k),lerp(5.6,-2.2,k)],[0,.9,lerp(-1.2,-8.6,k)],52);w.focus=V(0,0,lerp(-1,-8,k));w.shadowSpan=10;w.setTrail(q=>{if(q<t0)return null;const v=q-t0,s=Math.min(3,Math.floor(v/dt));return arc(ptn(s),s<3?ptn(s+1):V(-1,.19,-14),.28,clamp(v/dt-s))},t,.012);ex=.8;const c=clamp(Math.floor((t-.1)/dt),0,3);later(()=>label(PLAYERS[ps[c][0]].name,540,1480,76,(t-.1-c*dt)/.12,'#e0121c'))});
 // 7a long ball by the veteran
 shot(2,(t,d)=>{const tk=.5,p0=V(0,.19,-6);const path=u=>[.12,-3.6-Math.min(u,tk)*4];if(t<.1)run(12,path,t);else P[12].set(.12,0,lerp(-4,-5.52,ss(0,tk,t)),PI,kick(t-tk),t>tk?'smile':'base');const fl=u=>u<tk?null:arc(p0,V(-1,2.2,-19),4.2,(u-tk)/1.35);w.setBall(fl(t)||p0,Math.max(0,t-tk)*-16);w.setTrail(fl,t);w.burst(p0,t-tk,2.6);
- const k=ss(0,d,t);cam(L3([-1.9,.35,-7.9],[-2.1,.5,-8.1],k),[0,.95+k*.55,-5.6],50);w.focus=V(0,0,-5.5);w.shadowSpan=5;w.keySide=-1;ex=.8});
+ const k=ss(0,d,t);cam(L3([-1.9,.35,-7.9],[-2.1,.5,-8.1],k),[0,.95+k*.55,-5.6],50);w.focus=V(0,0,-5.5);w.shadowSpan=5;w.keySide=-1;ex=.8;later(()=>label(PLAYERS[12].name,540,1500,84,(t-.12)/.18,'#e0121c'))});
 let glove;
 // 7b volley and save, slowed at the glove
 const warp=seqWarp([[0,0],[.42,.42],[.7,.70],[1.5,.93],[1.8,1.25],[2.4,1.8]]);
@@ -84,7 +84,7 @@ shot(3,(t0,d)=>{const t=warp(t0),tk=.42,p0=V(-.9,.95,-17),th=.93;if(!glove){keep
  P[8].set(-.85,0,-16.3,PI-.25,seq(u,[[-.4,runPose(.2,4)],[-.16,win],[0,vol,'in'],[.4,kick(.5)]]),'shout');
  const fl=q=>q<tk?arc(V(3,6,-9),p0,.6,clamp(q/tk)):q<th?arc(p0,hit,.25,(q-tk)/(th-tk)):arc(hit,V(2.3,1.2,-19.5),1.8,(q-th)/.95);
  w.setBall(fl(t),t*30,V(1,.3,0));w.setTrail(q=>q>tk&&q<th?fl(q):null,t,.012);keeper((t-.5)/(th-.5),1,-25.3,1.3,.72);w.burst(hit,t-th,3);
- const k=ss(.5,1.5,t0);cam(L3([-1.9,1.5,-12.6],[-.6,1.2,-18.6],k),L3([.1,1.35,-20],[1.6,1.35,-25.3],k),lerp(50,46,k),.05*k);w.focus=V(.5,0,-21+k*-2);w.shadowSpan=8;ex=t>th?1:.7;later(()=>{big('TANGKAPAN HEBAT!',420,150,t>th?(t0-1.5)/.2:0,{a:1});slash((t0-d+.2)/.4)})});
+ const k=ss(.5,1.5,t0);cam(L3([-1.9,1.5,-12.6],[-.6,1.2,-18.6],k),L3([.1,1.35,-20],[1.6,1.35,-25.3],k),lerp(50,46,k),.05*k);w.focus=V(.5,0,-21+k*-2);w.shadowSpan=8;ex=t>th?1:.7;later(()=>{label(PLAYERS[8].name,540,1500,84,t0<1.1?(t0-.05)/.15:0,'#e0121c');big('TANGKAPAN HEBAT!',420,150,t>th?(t0-1.5)/.2:0,{a:1});label(PLAYERS[3].name,540,600,84,t>th?(t0-1.7)/.18:0,'#e0121c');slash((t0-d+.2)/.4)})});
 // 8 bicycle kick
 const bw=seqWarp([[0,0],[.75,.62],[2.15,.98],[2.5,1.3],[3,1.8]]);const BZ=-17.2,tc=.9;
 const bic=t=>{const up=ss(.42,.9,t),dn=ss(1.02,1.5,t);const cr=pose({hip:[0,.62,-.02],ch:[.3,0,0],lh:[.45,.1,-.35],rh:[-.45,.1,-.35],lf:[.16,.05,.05],rf:[-.16,.05,-.05],hd:[-.5,0,0]});const tuck=pose({hip:[0,.85,0],ch:[.1,0,0],lf:[.14,.72,.5],rf:[-.12,.3,.28],lh:[.7,.45,-.1],rh:[-.7,.45,-.1],hd:[.1,0,0]});const str=pose({hip:[0,.85,0],ch:[.3,0,0],lf:[.16,.28,.32],rf:[-.1,1.12,.7],rt:[-.5,0,0],lh:[.75,.35,-.15],rh:[-.75,.4,-.15],hd:[.35,0,0],lH:'open',rH:'open'});const land=pose({hip:[0,.85,0],ch:[.35,0,0],lf:[.18,.7,.6],rf:[-.18,.9,.62],lh:[.65,.3,-.3],rh:[-.65,.3,-.3],hd:[.4,0,0]});
@@ -100,7 +100,7 @@ function netShot(t,d,sg,who,name){const goalHit=V(2.35*sg,2.05,-27.05);const th=
  keeper(.65+t/.5,sg,-25.2,1.35,.45);for(const[id,x,z]of who){const j=Math.abs(Math.sin((t*1.6+id*.13)*PI));P[id].set(x,dr>0?j*.55:0,z,PI*0+(-x*.1)+PI,pose({lh:[.42,1.02,.1],rh:[-.42,1.02,.1],lH:'fist',rH:'fist',lf:[.16,.05+j*.12,-.1*j],rf:[-.16,.05+j*.2,-.25*j],lt:[j*.6,0,0],rt:[j*.6,0,0]}),'shout')}
  const k=ss(0,d,t);const sh=dr>0?Math.exp(-dr*6)*.09:0;cam([sg*(1.9-k*.5)+sh*Math.sin(t*70),1.35+sh*Math.cos(t*60),-30.15-k*.25],[sg*(1.45-k*.35),1.75,-24],64);C.near=.1;w.focus=V(0,0,-22);w.shadowSpan=9;w.keySide=-1;ex=1;w.confetti(0,-21,t-.5,8);
  later(()=>{flash(dr>0?.55*Math.exp(-dr*9):0);if(dr>.18){const pl=1+.035*Math.sin(t*2*PI/.3);big('GOOOL!',480,330,(dr-.18)/.2,{s:pl});if(name)label(name,540,755,100,(dr-.4)/.18)}slash((t-d+.2)/.4)})}
-shot(4,(t,d)=>netShot(t,d,-1,[[1,.4,-18],[4,-2.2,-16.5],[8,2.2,-17],[11,-.8,-14.5]]));
+shot(4,(t,d)=>netShot(t,d,-1,[[1,.4,-18],[4,-2.2,-16.5],[8,2.2,-17],[11,-.8,-14.5]],PLAYERS[1].name));
 // 10 knee slide + shh
 shot(5,(t,d)=>{const st=.62;const z=t<st?-10+t*5.4:-10+st*5.4+3.4*(1-Math.exp(-(t-st)*2.6))/1.35;const kn=pose({hip:[0,.4,0],hr:[-.12,0,0],ch:[-.08,0,0],lf:[.24,.08,-.33],rf:[-.24,.08,-.33],lt:[1.4,0,0],rt:[1.4,0,0],lk:[.25,-.5,1],rk:[-.25,-.5,1],lh:[.62,.75,.05],rh:[-.62,.75,.05],lH:'open',rH:'open'});const shh={...kn,rh:SIG.shh.rh,rH:'shh',rr:[0,0,1],re:SIG.shh.re,lh:[.45,.05,-.1],lH:'fist',hr:[0,0,0],ch:[.05,0,0]};
  if(t<st)run(1,u=>[0,-10+u*5.4],t,{ex:'shout',mod:q=>({...q,lh:[.75,.62,0],rh:[-.75,.62,0],lH:'open',rH:'open'})});else P[1].set(0,0,z,0,seq(t,[[st,runPose(.1,5)],[st+.2,kn],[1.55,kn],[1.8,shh]]),t<1.6?'shout':t>2.35&&t<2.47?'blink':'base');
@@ -132,7 +132,7 @@ shot(4,(t,d)=>netShot(t,d,1,[[16,.7,-17.5],[15,-.7,-16.8],[13,2.4,-15],[2,-2.2,-
 // 10e the pair pose together
 shot(4,(t,d)=>{for(const[id,x,o]of[[15,-.6,0],[16,.62,.08]]){const st=.62+o;if(t<st)run(id,u=>[x*(1+.6*(1-u/st)),-10.8+u*4.2],t,{ex:'shout',ph:o*4,mod:q=>({...q,lh:[.6,.8,.05],rh:[-.6,.8,.05],lH:'open',rH:'open'})});else{const u=t-st,l=Math.exp(-u*7)*Math.cos(u*22);P[id].set(x,.25*Math.sin(clamp(u/.25)*PI),-10.8+st*4.2,-x*.12,bounce(mix(pose({lh:[.6,.8,0],rh:[-.6,.8,0]}),sig(id),u/.22),u>.25?l*.6:0),id===15?'smile':u>1&&u<1.12?'blink':'base')}}
  for(const[id,x,z]of[[1,-1.9,-11],[11,1.9,-11],[14,-.1,-11.6],[8,2.9,-12.4],[4,-2.9,-12.4]]){const j=Math.abs(Math.sin((t/B+id*.5)*PI));P[id].set(x,j*.25,z,-x*.06,pose({lh:[.42,1.02,.1],rh:[-.42,1.02,.1],lH:'fist',rH:'fist'}),'shout')}
- const k=ss(0,1.2,t);cam([lerp(.6,0,k),lerp(1.0,1.25,k),lerp(-2.6,-3.55,k)],[0,1.12,-8.4],52);w.focus=V(0,0,-8.3);w.shadowSpan=7;w.ball.visible=true;w.setBall(V(0,.19,-7.2),.7);w.confetti(0,-7,t+1.5,7);ex=1;later(()=>{slash((t+.2)/.4);if(t>.7){big('DUO PENYERANG',420,170,(t-.7)/.2);label('DENMANJO',285,1420,72,(t-.85)/.18,'#e0121c');label('FENDI KENALI',790,1420,72,(t-1.0)/.18,'#e0121c')}})});
+ const k=ss(0,1.2,t);cam([lerp(.6,0,k),lerp(1.0,1.25,k),lerp(-2.6,-3.55,k)],[0,1.12,-8.4],52);w.focus=V(0,0,-8.3);w.shadowSpan=7;w.ball.visible=true;w.setBall(V(0,.19,-7.2),.7);w.confetti(0,-7,t+1.5,7);ex=1;later(()=>{slash((t+.2)/.4);if(t>.7){big('DUO MANTAP',420,170,(t-.7)/.2);label('DENMANJO',285,1420,72,(t-.85)/.18,'#e0121c');label('FENDI KENALI',790,1420,72,(t-1.0)/.18,'#e0121c')}})});
 // 11 trophy lift: the strikers raise it together
 const LT=4*B;
 shot(10,(t,d)=>{const u=t-LT,up=ss(-.12,.22,u),pre=1-up;const b=t/B,bob=Math.abs(Math.sin(b*PI)),shake=u>.3?.05*Math.sin(u*2*PI/B):0;

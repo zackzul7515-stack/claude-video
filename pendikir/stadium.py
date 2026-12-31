@@ -1,17 +1,19 @@
 # Final sound: commentary cut to the picture, stadium crowd, ducked music.  python3 stadium.py [real_crowd.wav]
 import numpy as np, wave, subprocess, sys, os
-SR=48000; D=58.2; N=int(SR*D); rg=np.random.default_rng(5)
+SR=48000; D=67.8; N=int(SR*D); rg=np.random.default_rng(5)
 def rd(f):
     w=wave.open(f); a=np.frombuffer(w.readframes(-1),'<i2').astype(float)/32768; return a.reshape(-1,w.getnchannels())
 T=lambda d:np.arange(int(d*SR))/SR
 def bp(x,lo,hi,ax=0):
     X=np.fft.rfft(x,axis=ax); f=np.fft.rfftfreq(x.shape[ax],1/SR); m=1/(1+(f/hi)**6)*(1-1/(1+(f/lo)**6)); return np.fft.irfft(X*(m[:,None] if x.ndim>1 else m),x.shape[ax],axis=ax)
+SH=True; Y=lambda t:t if t<13.3 else t+9.6  # cue times are written for the 58.2 s cut
 def put(b,t,s,g=1,pan=0):
+    if SH: t=Y(t)
     i=int(t*SR); s=s[:max(0,N-i)]
     if s.ndim==1: s=np.stack([s*np.sqrt((1-pan)/2),s*np.sqrt((1+pan)/2)],1)*1.41
     b[i:i+len(s)]+=s*g
 # ---------- commentary: source in, source out, place at, speed ----------
-CUT=[(0,3.25,.2,1),(3.45,7.55,3.6,1.02),(7.72,9.98,7.7,1.04),(10.18,11.87,9.95,1.1),(12.05,14.27,11.55,1),
+CUT=[(0,3.25,.2,1),(3.45,7.55,3.6,1.02),(7.72,9.98,7.7,1.04),(12.05,12.76,10.6,1),(12.76,14.27,11.8,1),
  (14.42,15.6,16.75,1),(15.85,16.9,18.35,1),(17.1,17.9,19.45,1),(18.03,18.86,20.65,1),(19.07,20.45,21.75,1),
  (20.68,21.5,24.15,1),(21.6,22.41,25.3,1),(22.41,24.42,26.5,1.14),(24.62,25.86,28.27,1.14),(26.08,26.98,29.37,1.05),(27.15,27.93,30.28,1),
  (27.93,30.26,32.95,1),(30.42,31.45,35.6,1),(31.58,32.82,36.85,1),(32.82,33.98,39.08,1),(33.98,35.03,40.13,1.14),
@@ -25,9 +27,10 @@ def tempo(x,k):
     r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={k}','-f','f32le','-'],input=x.astype('f4').tobytes(),capture_output=True,check=True); return np.frombuffer(r.stdout,'f4').astype(float)
 V=np.zeros((N,2)); last=0
 for a,b,t,k in CUT:
+    SH=t not in(10.6,11.8); t+=0 if SH else 9.5
     a,b=snap(a,.07) if a else 0,snap(b,.07); s=tempo(vo[int(a*SR):int(b*SR)],k).copy(); f=int(.012*SR); s[:f]*=np.linspace(0,1,f); s[-f:]*=np.linspace(1,0,f)
     nz=np.nonzero(np.abs(s)>.02)[0]; st,en=t+nz[0]/SR,t+nz[-1]/SR
-    print(f'{t:6.2f}  speech {st:.2f}-{en:.2f}', '' if st>=last-.02 else f'OVERLAP {last-st:.2f}'); last=en; put(V,t,s)
+    print(f'{t:6.2f}  speech {st:.2f}-{en:.2f}', '' if st>=last-.02 else f'OVERLAP {last-st:.2f}'); last=en if SH else 0; put(V,t,s)
 V=bp(V,90,14000); V+=.35*bp(V,2200,6000)
 for d,g in((.021,.10),(.047,.07),(.31,.05),(.52,.03)): V+=np.roll(V,int(d*SR),0)[:,::-1]*g # PA slapback
 # ---------- crowd made of many separate voices ----------
@@ -40,7 +43,8 @@ BANK=[shout(rg.choice([rg.uniform(120,230),rg.uniform(220,420)]),rg.uniform(.5,1
 CLAP=[]
 for _ in range(16): d=.06; CLAP.append(bp(rg.standard_normal(int(d*SR)),rg.uniform(700,1200),rg.uniform(3000,6500))*np.exp(-T(d)*rg.uniform(70,130)))
 # excitement of the crowd over the film
-lev=lambda t:np.interp(t,[0,.8,3,11.4,14,16.5,19,21.5,24.4,25.5,26.6,27,28.1,28.8,30.1,30.35,32,35,36.9,38.5,39.05,39.3,40.9,41.7,42.75,43,44.8,47.4,49.6,49.9,53,55,57,58.2],
+SH=False
+lev=lambda t:np.interp(np.where(np.asarray(t)<11.4,t,np.where(np.asarray(t)<21,11.4,np.asarray(t)-9.6)),[0,.8,3,11.4,14,16.5,19,21.5,24.4,25.5,26.6,27,28.1,28.8,30.1,30.35,32,35,36.9,38.5,39.05,39.3,40.9,41.7,42.75,43,44.8,47.4,49.6,49.9,53,55,57,58.2],
  [.35,.6,.35,.55,.75,.6,.5,.7,.5,.65,1,.9,.45,.6,.7,1.5,1.2,.65,.6,.8,.9,1.45,1,.55,.8,1.55,1.15,.65,.8,1.7,1.3,1.35,1.1,.8])
 C=np.zeros((N,2)); t=0
 while t<D-.2:
@@ -49,6 +53,7 @@ t=0
 while t<D-.1:
     l=lev(t); put(C,t,CLAP[rg.integers(16)],rg.uniform(.02,.09)*l,rg.uniform(-.9,.9)); t+=rg.exponential(1/(8+70*max(0,l-.5)))
 W=np.stack([bp(rg.standard_normal(N),220,2100) for _ in(0,1)],1); W/=W.std(); L=lev(np.arange(N)/SR); C+=W*(.028*L*(1+.12*np.sin(2*np.pi*.7*np.arange(N)/SR)))[:,None]
+SH=True
 # big reactions
 def swell(at,n,span,vw,lo,hi,d,g):
     for _ in range(n): put(C,at+abs(rg.normal(0,span)),shout(rg.uniform(lo,hi),rg.uniform(.6,1)*d,vw,.06),g*rg.uniform(.3,1),rg.uniform(-.95,.95))
@@ -63,7 +68,7 @@ def chant(t0,bars,g):
         for off in(1.2,1.5,1.8):
             for _ in range(45): put(C,s+off+rg.normal(0,.018),CLAP[rg.integers(16)],g*rg.uniform(.6,1.8),rg.uniform(-.9,.9))
         for off in(0,.6,1.2,1.5,1.8): d=.35; put(C,s+off,np.sin(2*np.pi*np.cumsum(62+70*np.exp(-T(d)*30))/SR)*np.exp(-T(d)*9),g*4.2,-.3)
-chant(13.8,1,.05); chant(21.6,1,.045); chant(33.0,1,.045); chant(45.0,1,.05); chant(52.2,2,.06)
+SH=False; chant(10.8,3,.045); SH=True; chant(13.8,1,.05); chant(21.6,1,.045); chant(33.0,1,.045); chant(45.0,1,.05); chant(52.2,2,.06)
 def horn(f,d): t=T(d); s=sum(np.tanh(3*np.sin(2*np.pi*f*r*t*(1+.002*np.sin(31*t))))*a for r,a in((1,1),(1.26,.7),(1.5,.5))); return bp(s,300,4500)*np.minimum(1,t/.02)*np.minimum(1,(d-t)/.05)
 for at,f,d,p in((1.0,466,.5,.7),(14.2,440,.7,-.7),(30.7,466,.9,.8),(31.8,440,.5,-.6),(39.6,440,.7,-.8),(43.4,466,.9,.7),(50.4,440,.4,-.7),(50.9,440,1.0,-.7),(51.6,494,.8,.75),(56.9,466,.7,.6)): put(C,at,horn(f,d),.045,p)
 def fw(d): t=T(d); f=rg.uniform(2300,2900)*(1+.12*np.sin(np.pi*t/d)); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t/d)**.5
