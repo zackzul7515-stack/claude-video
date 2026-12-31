@@ -1,0 +1,4 @@
+node_modules/
+out/
+# the repository is public: player photos and the club logo stay out of git
+assets/
