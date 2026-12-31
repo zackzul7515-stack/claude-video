@@ -1,11 +1,12 @@
 # Original soundtrack: dikir-barat flavoured percussion, chant and match effects, all synthesised.
 import numpy as np, wave
-SR=48000; D=67.8; N=int(SR*D); B=.6; rg=np.random.default_rng(7)
+SR=48000; D=70.2; N=int(SR*D); B=.6; rg=np.random.default_rng(7)
 mus=np.zeros((N,2)); fx=np.zeros((N,2))
 X=lambda t:t if t<12.75 and t!=11.15 else t+2.4 if t<33.5 else t+14.4  # old cue time -> new cut
 Y=lambda t:t if t<13.3 else t+9.6  # the longer roll call
 def put(bus,t,s,g=1,pan=0,raw=0):
     if bus is fx and raw<2: t=Y(t if raw else X(t))
+    if t>=2.7 and raw<3: t+=2.4  # longer logo opening
     i=int(t*SR)
     if i>=N or i<0: return
     s=s[:N-i]; bus[i:i+len(s),0]+=s*g*np.sqrt((1-pan)/2)*1.4; bus[i:i+len(s),1]+=s*g*np.sqrt((1+pan)/2)*1.4
@@ -40,7 +41,7 @@ def brass(f,d):
     t=T(d); s=sum(np.sin(2*np.pi*f*k*(1+.0015*j)*t)/k**1.15*np.minimum(1,t/(.012*k)) for k in range(1,12) for j in(-1,1)); return s/6*np.minimum(1,(d-t)/.06)*np.exp(-t*1.2)
 def bass(f,d): t=T(d); return np.tanh(1.8*np.sin(2*np.pi*f*t)+.5*np.sin(4*np.pi*f*t))*np.exp(-t*3)*np.minimum(1,t*200)*np.minimum(1,(d-t)/.03)
 hz=lambda m:440*2**((m-69)/12)
-NB=int(round(D/B))
+NB=int(round((D-2.4)/B))
 SLOW=[(38.6/B,39/B)]
 for b in range(5,NB-2):
     t=b*B; bar=b%4; dikir=99<=b; hush=61<=b<63.8 # hold back before the bicycle strike
@@ -58,8 +59,7 @@ for b in range(5,NB-2):
     root=[45,45,41,43][(b//4)%4]
     put(mus,t,bass(hz(root-12+12*(root<41)),B*.45),.36); put(mus,t+.75*B,bass(hz(root),B*.22),.25)
 put(mus,.8,gong,.9); put(mus,.8,kick_,1)
-for b in range(2,5):
-    for k in range(4): put(mus,b*B+k*B/4,anak,.12+.05*(b*4+k-8)*.5,.2)
+for i in range(28): put(mus,1.2+i*B/4,anak,.08+.012*i,.2,3)
 # melody, A minor pentatonic
 RIFF=[(0,69,.5),(.5,69,.25),(1,72,.5),(1.5,74,.5),(2,76,1),(3,74,.5),(3.5,72,.5),(4,74,.5),(4.5,72,.5),(5,69,.75),(6,67,.5),(6.5,69,1.2)]
 for st in (5,13,21,29,43,51,75,83,99,105):
@@ -77,7 +77,7 @@ put(mus,59.4,gong,.9); put(mus,59.4,kick_,1)
 for m in(57,64,69): put(mus,64.48,voices(hz(m),2.6,'a')*np.exp(-T(2.6)*.7),.3)
 put(mus,64.48,gong,.9); put(mus,64.48,kick_,1)
 # crowd bed
-bed=bp(nz(D),250,1800); mod=np.interp(np.arange(N)/SR,[0,3]+[v+9.6 for v in [13,16.9,25.4,26.6,26.9,27.9,28.7,28.9,30.1,30.4,32.4,35.4,38.9,39.2,40.8,42,42.5,42.9,45,47.3,49.6,49.9,53,57,58.2]],[.5,.35,.6,.45,.6,.8,1.1,.5,.35,.9,.9,2.6,1.8,.8,.9,2.4,1.1,.5,.9,2.6,1.6,.7,.6,2.8,1.6,1.1,0])
+bed=bp(nz(D),250,1800); mod=np.interp(np.arange(N)/SR,[0,5.4]+[v+12 for v in [13,16.9,25.4,26.6,26.9,27.9,28.7,28.9,30.1,30.4,32.4,35.4,38.9,39.2,40.8,42,42.5,42.9,45,47.3,49.6,49.9,53,57,58.2]],[.5,.35,.6,.45,.6,.8,1.1,.5,.35,.9,.9,2.6,1.8,.8,.9,2.4,1.1,.5,.9,2.6,1.6,.7,.6,2.8,1.6,1.1,0])
 bed/=bed.std(); 
 for c in(0,1): fx[:,c]+=np.roll(bed,c*9000)*mod*.055
 def roar(d,g=1):

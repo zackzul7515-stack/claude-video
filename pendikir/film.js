@@ -35,7 +35,7 @@ const shots=[];let acc=0;const shot=(beats,f)=>{shots.push({a:acc*B,d:beats*B,f}
 const ui=[],top=[];const later=f=>ui.push(f);
 
 // 1 logo
-shot(5,(t,d)=>{const k=ss(0,d,t);cam(L3([13,15,30],[4,5,20],k),L3([0,3,-12],[0,3.5,-14],k),52);w.focus=V(0,0,8);w.setBall(V(0,.19,0));ex=.5;
+shot(9,(t,d)=>{const k=ss(0,d,t);cam(L3([13,15,30],[4,5,20],k),L3([0,3,-12],[0,3.5,-14],k),52);w.focus=V(0,0,8);w.setBall(V(0,.19,0));ex=.5;
  later(()=>{const a=eo((t-.45)/.35),s=lerp(2.6,1,a);const hit=t-.8;const sh=hit>0?Math.exp(-hit*7)*22*Math.sin(hit*60):0;const G=g.createRadialGradient(W/2,H*.4,0,W/2,H*.4,H*.5);G.addColorStop(0,`rgba(0,0,0,${.45*a})`);G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(0,0,W,H);if(t>.45)drawLogo(540+sh,770+sh*.6,960*s*(1+.02*Math.max(0,hit)),clamp((t-.45)*8));flash(hit>0?.75*Math.exp(-hit*8):0);slash((t-d+.2)/.4)})});
 // 2 roster: poster next to its cartoon
 const RO=[1,11,8,2,10,7,4,5,13,14,6,12,9,3,15,16];// two beats each, three for the last pair
