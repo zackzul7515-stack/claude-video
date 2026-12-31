@@ -26,6 +26,8 @@ export const PLAYERS={
  12:{skin:0xa8693f,kit:'maroon',w:.92,h:1.0,sig:'hips',brow:9,old:1,hair:{c:0x2a2624,top:.13,front:.1,fr:.58,side:-.04,back:-.3,k:9,skew:5,rough:.022,grey:1}},
  13:{skin:0xc78659,kit:'maroon',w:1.04,h:1.02,sig:'cross',brow:7,goat:.12,smile:1,watch:1,hair:{c:0x17110f,top:.05,front:.04,fr:.56,side:.04,back:-.22,k:3,skew:0,rough:.006,fade:1}},
  14:{skin:0xb87447,kit:'maroon',w:1.02,h:.99,sig:'point',brow:8,goat:.4,smile:1,hair:{c:0x120d0d,top:.2,front:.18,fr:.54,side:.02,back:-.22,k:9,skew:5,rough:.022,fade:1}},
+ 15:{name:'DENMANJO',skin:0xc48559,kit:'maroon',w:.98,h:1.03,sig:'frame',brow:8,must:4,goat:.34,smile:1,hair:{c:0x15100f,top:.17,front:.13,fr:.52,side:.0,back:-.26,k:14,skew:12,rough:.036,fade:1}},
+ 16:{name:'FENDI KENALI',skin:0xd19a70,kit:'maroon',w:1.15,h:1.0,sig:'cross',brow:8,goat:.52,watch:1,hair:{c:0x141012,top:.18,front:.15,fr:.55,side:.05,back:-.18,k:10,skew:5,rough:.016,fade:1}},
 };
 // ---- kit -----
 function zLogo(g,x,y,s,col='#e9a521'){
@@ -119,7 +121,7 @@ const L={ua:.275,fa:.265,th:.385,sh:.385};
 const cap=(r0,r1,len)=>{const pts=[];for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;pts.push(new T.Vector2(Math.max(.0001,Math.sin(a)*r0),Math.cos(a)*r0))}for(let i=0;i<=6;i++){const a=Math.PI/2+i/6*Math.PI/2;pts.push(new T.Vector2(Math.max(.0001,Math.sin(a)*r1),-len+Math.cos(a)*r1))}return new T.LatheGeometry(pts.reverse(),18)};
 const tube=(r0,r1,y0,y1)=>new T.LatheGeometry([new T.Vector2(r1*.82,y1),new T.Vector2(r1,y1),new T.Vector2((r0+r1)/2,(y0+y1)/2),new T.Vector2(r0,y0),new T.Vector2(r0*.7,y0+r0*.62),new T.Vector2(.001,y0+r0*.8)],18);
 const M=(g,m,par,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par?.add(o);return o};
-const HANDS=['rest','fist','thumb','shaka','point','shh','open'];
+const HANDS=['rest','fist','thumb','shaka','point','shh','open','frame'];
 function mkHand(skin,s,glove){const g=new T.Group();const m=glove?mat(0xf4f2ec,.7):skin;const k=glove?1.45:1.08;const kinds={};
   // canonical: fingers -y, palm faces -s*x (toward body), thumb +z
   const f=(par,x,y,z,len,r,rx=0,rz=0)=>{const o=M(cap(r,r*.9,len),m,par,x,y,z);o.rotation.set(rx,0,rz);return o};
@@ -127,7 +129,7 @@ function mkHand(skin,s,glove){const g=new T.Group();const m=glove?mat(0xf4f2ec,.
     const palm=M(new T.SphereGeometry(.07,16,12),m,h,0,-.055,0);palm.scale.set(.72,1,.95);
     if(n==='rest'||n==='open'){const sp=n==='open'?.17:.03,c=n==='open'?0:.25;for(let i=0;i<4;i++)f(h,-s*.004,-.1,(1.5-i)*.031,.062,.0185,-(1.5-i)*sp,-s*c);f(h,0,-.05,.055,.05,.02,-.8)}
     else{palm.scale.set(.95,1.05,1.05);
-      const idx=n==='point'||n==='shh',pk=n==='shaka',th=n==='thumb'||pk;
+      const idx=n==='point'||n==='shh'||n==='frame',pk=n==='shaka',th=n==='thumb'||pk||n==='frame';
       for(let i=0;i<4;i++){const z=(1.5-i)*.033;if(i===0&&idx)f(h,-s*.01,-.1,z,.1,.02);else if(i===3&&pk)f(h,-s*.01,-.09,z-.012,.095,.019,.75);else{M(new T.SphereGeometry(.027,10,8),m,h,-s*.022,-.115,z)}}
       if(th)f(h,0,-.045,.05,.085,.022,-1.75);else f(h,-s*.05,-.075,.045,.04,.021,-.4,0)}
     if(glove){const b=M(new T.BoxGeometry(.02,.06,.07),mat(0x222222),h,s*.052,-.06,0);const c=M(new T.CylinderGeometry(.062,.07,.09,14),mat(0xffffff),h,0,.035,0);M(new T.CylinderGeometry(.068,.068,.02,14),mat(0xd31f2f),h,0,.06,0)}
@@ -153,6 +155,7 @@ export const SIG={
  cross:pose({rh:[.2,.36,.235],lh:[-.2,.29,.27],le:[1,-.75,.1],re:[-1,-.75,.1],lf:[.18,.05,0],rf:[-.18,.05,0]}),
  thumbs:pose({rh:[-.3,.34,.36],lh:[.3,.34,.36],lH:'thumb',rH:'thumb',lr:[0,0,3],rr:[0,0,3],le:[.8,-.8,-.3],re:[-.8,-.8,-.3]}),
  punch:pose({rh:[-.27,.6,.4],rH:'fist',re:[-1,-.8,.1],lh:[.48,.12,.12],lH:'fist',ch:[.16,.18,-.08],hd:[-.1,-.1,.05],lf:[.22,.05,-.1],rf:[-.2,.05,.14],hip:[0,.75,0]}),
+ frame:pose({rh:[-.27,.72,.5],lh:[.27,.6,.36],rH:'frame',lH:'frame',rr:[0,0,5],lr:[0,0,5],re:[-1,-.8,.1],le:[1,-.9,.1],hd:[-.03,0,-.04],lf:[.17,.05,0],rf:[-.17,.05,.04]}),
  stand:pose({lf:[.17,.05,0],rf:[-.17,.05,0]}),
  fisthip:pose({rh:[-.42,.76,.26],rH:'fist',re:[-1,-.8,.1],lh:[.28,.03,.06],lH:'fist',le:[1,.1,-.45],ch:[0,0,-.04]}),
  point:pose({rh:[.2,.56,.42],rH:'point',re:[-1,-.7,.3],lh:[.74,.56,.22],lH:'point',le:[.2,-1,-.2],ch:[0,.1,.16],hd:[0,-.1,-.1],hip:[-.04,.78,0]}),

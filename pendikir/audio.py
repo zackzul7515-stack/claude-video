@@ -1,8 +1,10 @@
 # Original soundtrack: dikir-barat flavoured percussion, chant and match effects, all synthesised.
 import numpy as np, wave
-SR=48000; D=43.8; N=int(SR*D); B=.6; rg=np.random.default_rng(7)
+SR=48000; D=58.2; N=int(SR*D); B=.6; rg=np.random.default_rng(7)
 mus=np.zeros((N,2)); fx=np.zeros((N,2))
-def put(bus,t,s,g=1,pan=0):
+X=lambda t:t if t<12.75 and t!=11.15 else t+2.4 if t<33.5 else t+14.4  # old cue time -> new cut
+def put(bus,t,s,g=1,pan=0,raw=0):
+    if bus is fx and not raw: t=X(t)
     i=int(t*SR)
     if i>=N or i<0: return
     s=s[:N-i]; bus[i:i+len(s),0]+=s*g*np.sqrt((1-pan)/2)*1.4; bus[i:i+len(s),1]+=s*g*np.sqrt((1+pan)/2)*1.4
@@ -40,7 +42,10 @@ hz=lambda m:440*2**((m-69)/12)
 NB=int(round(D/B))
 SLOW=[(38.6/B,39/B)]
 for b in range(5,NB-2):
-    t=b*B; bar=b%4; dikir=55<=b<65; hush=(41<=b<43.8) # hold back before the bicycle strike
+    t=b*B; bar=b%4; dikir=83<=b; hush=45<=b<47.8 # hold back before the bicycle strike
+    if 79<=b<83:  # drum roll before the lift
+        for k in range(8): put(mus,t+k*B/8,anak,.10+.018*((b-79)*8+k),.2)
+        put(mus,t,ibu,.5); continue
     if hush: put(mus,t,ibu,.55); continue
     put(mus,t,kick_,.75); put(mus,t,ibu,.6 if bar in(0,2) else .3,-.2)
     for o,s,g in [(.25,anak,.28),(.5,slap,.34),(.75,anak,.38)]: put(mus,t+o*B,s,g,.3)
@@ -56,25 +61,30 @@ for b in range(2,5):
     for k in range(4): put(mus,b*B+k*B/4,anak,.12+.05*(b*4+k-8)*.5,.2)
 # melody, A minor pentatonic
 RIFF=[(0,69,.5),(.5,69,.25),(1,72,.5),(1.5,74,.5),(2,76,1),(3,74,.5),(3.5,72,.5),(4,74,.5),(4.5,72,.5),(5,69,.75),(6,67,.5),(6.5,69,1.2)]
-for st in (5,13,23,31):
+for st in (5,13,27,35,59,67,83,89):
     for o,m,d in RIFF:
-        if st==13 and o>=6: continue
+        if (st in(35,67,83) and o>=6) or (st+o)>94: continue
         for dm,g in((0,.2),(-12,.17)): put(mus,(st+o)*B,brass(hz(m+dm),d*B),g,-.15)
 CH=[(0,57,.9,'o'),(1,60,.45,'a'),(1.5,62,.45,'e'),(2,64,1.4,'o'),(4,62,.45,'a'),(4.5,60,.45,'e'),(5,57,.9,'o'),(6,55,.45,'e'),(6.5,57,1.3,'o')]
 def chant(st,g,rep=8):
     for o,m,d,v in CH:
         if o<rep:
             put(mus,(st+o)*B,voices(hz(m),d*B,v),g,-.25); put(mus,(st+o)*B,voices(hz(m-12),d*B,v),g*.7,.25)
-chant(47,.4,3); chant(55,.62); chant(63,.6,7)
-for m in(57,64,69): put(mus,40.48,voices(hz(m),2.6,'a')*np.exp(-T(2.6)*.7),.3)
-put(mus,40.48,gong,.9); put(mus,40.48,kick_,1)
+chant(51,.4,3); chant(76,.4,3)
+for m,g in((45,.3),(57,.26),(64,.22),(69,.22),(73,.16)): put(mus,49.8,brass(hz(m),2.2),g)
+put(mus,49.8,gong,.9); put(mus,49.8,kick_,1)
+for m in(57,64,69): put(mus,54.88,voices(hz(m),2.6,'a')*np.exp(-T(2.6)*.7),.3)
+put(mus,54.88,gong,.9); put(mus,54.88,kick_,1)
 # crowd bed
-bed=bp(nz(D),250,1800); mod=np.interp(np.arange(N)/SR,[0,3,11,14.5,23,24.2,24.5,25.5,26.3,26.5,27.7,28,30,33,39,42.5,43.8],[.5,.35,.6,.45,.6,.8,1.1,.5,.35,.9,.9,2.6,1.8,.8,1,.9,0])
+bed=bp(nz(D),250,1800); mod=np.interp(np.arange(N)/SR,[0,3,13,16.9,25.4,26.6,26.9,27.9,28.7,28.9,30.1,30.4,32.4,35.4,38.9,39.2,40.8,42,42.5,42.9,45,47.3,49.6,49.9,53,57,58.2],[.5,.35,.6,.45,.6,.8,1.1,.5,.35,.9,.9,2.6,1.8,.8,.9,2.4,1.1,.5,.9,2.6,1.6,.7,.6,2.8,1.6,1.1,0])
 bed/=bed.std(); 
 for c in(0,1): fx[:,c]+=np.roll(bed,c*9000)*mod*.055
 def roar(d,g=1):
     t=T(d); s=bp(nz(d),350,2600); s/=s.std(); s*=.16*(1+.25*np.sin(2*np.pi*5*t+np.sin(t*9)))*np.minimum(1,t/.12)*np.exp(-t*2.2/d); return s*g
 put(fx,24.3,roar(1.3,.9)); put(fx,27.9,roar(5,1.7),1,-.3); put(fx,27.9,roar(5,1.7),1,.3); put(fx,40.48,roar(3,.9))
+for t0,g0 in((39.1,1.5),(42.85,1.7),(49.85,1.9)):
+    for p in(-.3,.3): put(fx,t0,roar(4.2,g0),1,p,1)
+    for m in(57,60,64): put(fx,t0+.1,voices(hz(m)*1.03,1.4,'o' if t0<49 else 'a',14)*np.exp(-T(1.4)*.9),.36,0,1)
 # GOL! shout
 for m in(57,60,64): put(fx,28.0,voices(hz(m)*(1+.03),1.5,'o',14)*np.exp(-T(1.5)*.9),.4)
 def thump(g=1): return (drum(230,85,.18,.9,.7))*g
@@ -85,8 +95,13 @@ put(fx,24.3,thump(),1.0); put(fx,24.3,bp(nz(.15),800,4000)*np.exp(-T(.15)*40),.4
 put(fx,27.82,bp(nz(.5),1500,7000)*np.exp(-T(.5)*9),.3)
 def swoosh(d,lo=400,hi=5000): t=T(d); return bp(nz(d),lo,hi)*np.sin(np.pi*t/d)**2
 for t in(2.75,11.15,13.55,24.35,29.75,32.75,38.8): put(fx,t,swoosh(.5),.3)
-for i in range(14): put(fx,3+i*.6-.05,swoosh(.18,900,7000),.24,.4); put(fx,3+i*.6+.1,kick_,.35)
+for i in[*range(14),14,16]: put(fx,3+i*.6-.05,swoosh(.18,900,7000),.24,.4); put(fx,3+i*.6+.1,kick_,.35)
 put(fx,30.6,swoosh(1.0,300,2500),.35)
+for t,g in((36.95,.8),(38.55,1.3),(41.8,1.4)): put(fx,t,thump(),g,0,1)
+for i in range(3): put(fx,35.6+i*.55,thump(),.3,0,1)
+for t in(39.05,42.82): put(fx,t,bp(nz(.5),1500,7000)*np.exp(-T(.5)*9),.3,0,1)
+for t in(37.55,40.55,44.75): put(fx,t,swoosh(.5),.3,0,1)
+for t in(50.0,50.6,51.2,52.1,55.0,55.9): put(fx,t,drum(110,40,.7,.5,.5),.45,rg.uniform(-.6,.6),1); put(fx,t+.12,bp(nz(.8),2500,9000)*np.exp(-T(.8)*5)*(rg.random(int(.8*SR))>.6),.12,0,1)
 def whistle(d): t=T(d); f=2950+90*np.sign(np.sin(2*np.pi*34*t)); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.minimum(1,t*120)*np.minimum(1,(d-t)*60)
 put(fx,14.02,whistle(.42),.16); 
 # slow-motion heartbeat before the strike
