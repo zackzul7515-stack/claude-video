@@ -1,0 +1,7 @@
+// Original characters. Kits, names and hair are invented for this film.
+export const CAST = {
+  hero: { id: 9, hair: "hero", num: "17", name: "RAKA", A: "#0b1230", B: "#0a7dff", shorts: "#0a1029", sock: "#0c1536", boot: "#19e0ff", hairC: ["#1a2036", "#090c1c", "#1a86ff"], faces: { focus: { mouth: "flat" }, shout: { mouth: "shout", brow: 30, open: 1.12 }, grin: { mouth: "grin", brow: 26, open: 0.9 }, closed: { mouth: "flat", open: 0.16 } } },
+  defA: { id: 2, hair: "spiky", pat: 1, num: "4", name: "BIMA", A: "#eef0f6", B: "#d3122f", C: "#d3122f", shorts: "#c20f2b", sock: "#f0f2f7", boot: "#20232e", hairC: ["#a33a14", "#4d1410", "#f0761f"], skin: "#e0a67f", skinS: "#8d4c4a", faces: { focus: { mouth: "shout", iris: ["#4a1206", "#b8421a", "#ffb060"], brow: 26 }, shock: { mouth: "shout", iris: ["#4a1206", "#b8421a", "#ffb060"], brow: -4, open: 1.25 } } },
+  defB: { id: 3, hair: "long", pat: 1, num: "5", name: "SENA", A: "#eef0f6", B: "#d3122f", C: "#d3122f", shorts: "#c20f2b", sock: "#f0f2f7", boot: "#e7ff2a", hairC: ["#e4d7b0", "#9a7f63", "#fff6d8"], faces: { focus: { mouth: "flat", iris: ["#2a0a4a", "#7a3ad0", "#e0b0ff"] }, shock: { mouth: "shout", iris: ["#2a0a4a", "#7a3ad0", "#e0b0ff"], brow: 0, open: 1.2 } } },
+  keep: { id: 4, hair: "crop", num: "1", name: "DEWA", A: "#ffb400", B: "#141414", shorts: "#16161c", sock: "#ffb400", boot: "#ff4a1a", hairC: ["#3b2a24", "#1a1012", "#5a4030"], skin: "#c98d63", skinS: "#744038", faces: { focus: { mouth: "shout", iris: ["#1a2a0a", "#3f8a1a", "#c8ff70"], brow: 28 } } },
+};
