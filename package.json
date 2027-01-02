@@ -4,6 +4,7 @@
   "scripts": {
     "studio": "remotion studio",
     "render": "remotion render src/index.ts Review out/nasi-pakman-review.mp4",
+    "render:menu": "remotion render src/index.ts KejarMenu out/nasi-pakman-menu.mp4 --muted --crf 21 --color-space=bt709 --image-format=jpeg --jpeg-quality=95 --pixel-format=yuv420p",
     "render:kejar": "remotion render src/index.ts Kejar out/nasi-pakman-kejar.mp4 --crf 21 --color-space=bt709 --image-format=jpeg --jpeg-quality=95 --pixel-format=yuv420p"
   },
   "dependencies": {

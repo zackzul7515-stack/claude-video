@@ -203,7 +203,7 @@ const Suspense: React.FC = () => (
   </>
 );
 
-export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
+export const Kejar: React.FC<{guides: boolean; range?: [number, number]}> = ({guides, range = [0, T.frames]}) => {
   const f = useCurrentFrame();
   const s = T.segments.find((x) => f >= x.from_ && f < x.from_ + x.dur) ?? T.segments[0];
   // dishes stay unscaled so the tracked pointers sit exactly on the food
@@ -214,7 +214,7 @@ export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
       <AbsoluteFill style={{transform: `scale(${push + punch})`}}><OffthreadVideo src={staticFile('kejar-base.mp4')} /></AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 60%, rgba(0,0,0,.3) 100%)'}} />
       <div style={{...box, top: 238, height: 8, borderRadius: 4, background: 'rgba(255,255,255,.35)', overflow: 'hidden'}}>
-        <div style={{height: '100%', width: `${(f / T.frames) * 100}%`, background: C.yellow}} />
+        <div style={{height: '100%', width: `${((f - range[0]) / (range[1] - range[0])) * 100}%`, background: C.yellow}} />
       </div>
       <Music />
       <Suspense />
@@ -234,3 +234,9 @@ export const Kejar: React.FC<{guides: boolean}> = ({guides}) => {
     </AbsoluteFill>
   );
 };
+
+/** Menu board + the eight dishes only. Rendered muted: text over the food, no song or effects. */
+export const MENU_RANGE: [number, number] = [seg('menu').from, seg('d8').end];
+export const KejarMenu: React.FC<{guides: boolean}> = ({guides}) => (
+  <Sequence from={-MENU_RANGE[0]}><Kejar guides={guides} range={MENU_RANGE} /></Sequence>
+);
