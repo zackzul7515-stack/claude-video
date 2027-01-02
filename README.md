@@ -21,7 +21,7 @@ python3 scripts/track_labels.py kejar                          # food pointers f
 npm run render:kejar
 ```
 
-Menu-only version, dish names and no sound: `npm run render:menu` → `renders/nasi-pakman-menu.mp4`.
+Menu-only version, slow motion and nothing else (original iPhone HDR colour, no text, no sound): `python3 scripts/build_clean_menu.py RAW_DIR renders/nasi-pakman-menu.mp4 renders/nasi-pakman-menu-sdr.mp4`. A version with dish names on it: `npm run render:menu`.
 
 `scripts/make_music.py` generates the music loop. Label tracking also needs `opencv-python-headless`.
 
