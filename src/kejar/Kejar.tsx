@@ -81,7 +81,7 @@ const DISHES: [string, string, string][] = [
   ['d7', 'Nasi Kak Wok', 'Ayam goreng, gulai + sambal'],
   ['d8', 'Nasi Pak Man', 'Sempena nama kedai'],
 ];
-const Dish: React.FC<{no: number; name: string; sub: string}> = ({no, name, sub}) => {
+const Dish: React.FC<{no: number; name: string; sub?: string}> = ({no, name, sub}) => {
   const a = useIn(), b = useIn(4), o = useOut(6);
   return (
     <div style={{...box, top: 262, display: 'flex', alignItems: 'stretch', transform: `translateX(${-1000 * o}px)`}}>
@@ -91,7 +91,7 @@ const Dish: React.FC<{no: number; name: string; sub: string}> = ({no, name, sub}
           <div style={{fontFamily: HEAD, textTransform: 'uppercase', fontSize: 80, lineHeight: 1.15, color: '#fff', whiteSpace: 'nowrap'}}>
             {name.split(' ').map((w, i) => <Pop key={i} at={8 + i * 5}>{w}</Pop>)}
           </div>
-          <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 38, color: C.cream, whiteSpace: 'nowrap'}}>{sub}</div>
+          {sub ? <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 38, color: C.cream, whiteSpace: 'nowrap'}}>{sub}</div> : null}
         </div>
       </div>
       <Sfx n="whoosh" v={0.22} />
@@ -130,13 +130,13 @@ const Callout: React.FC<{l: Label; order: number}> = ({l, order}) => {
     </AbsoluteFill>
   );
 };
-const Food: React.FC<{id: string; no: number; name: string; sub: string}> = ({id, no, name, sub}) => {
+const Food: React.FC<{id: string; no: number; name: string; sub: string; namesOnly: boolean}> = ({id, no, name, sub, namesOnly}) => {
   const f = useCurrentFrame();
   const all = labels[id as keyof typeof labels] as Label[];
   return (
     <>
-      {all.map((l, i) => <Callout key={i} l={l} order={all.slice(0, i).filter((q) => q.at === l.at).length} />)}
-      <Dish no={no} name={name} sub={sub} />
+      {namesOnly ? null : all.map((l, i) => <Callout key={i} l={l} order={all.slice(0, i).filter((q) => q.at === l.at).length} />)}
+      <Dish no={no} name={name} sub={namesOnly ? undefined : sub} />
       {f < 4 ? <AbsoluteFill style={{background: '#fff', opacity: 0.55 * (1 - f / 4)}} /> : null}
     </>
   );
@@ -203,7 +203,7 @@ const Suspense: React.FC = () => (
   </>
 );
 
-export const Kejar: React.FC<{guides: boolean; range?: [number, number]}> = ({guides, range = [0, T.frames]}) => {
+export const Kejar: React.FC<{guides: boolean; range?: [number, number]; namesOnly?: boolean}> = ({guides, range = [0, T.frames], namesOnly = false}) => {
   const f = useCurrentFrame();
   const s = T.segments.find((x) => f >= x.from_ && f < x.from_ + x.dur) ?? T.segments[0];
   // dishes stay unscaled so the tracked pointers sit exactly on the food
@@ -227,7 +227,7 @@ export const Kejar: React.FC<{guides: boolean; range?: [number, number]}> = ({gu
       <Sequence {...since('mari', 'mari')}><Stamp text="JOM MAKAN!" /></Sequence>
       <Sequence {...span('title')}><Title /></Sequence>
       <Sequence {...span('menu')}><Tag top={1290}>JOM TENGOK MENU DIA</Tag></Sequence>
-      {DISHES.map(([id, name, sub], i) => <Sequence key={id} {...span(id)}><Food id={id} no={i + 1} name={name} sub={sub} /></Sequence>)}
+      {DISHES.map(([id, name, sub], i) => <Sequence key={id} {...span(id)}><Food id={id} no={i + 1} name={name} sub={sub} namesOnly={namesOnly} /></Sequence>)}
       <Sequence {...span('end')}><End /></Sequence>
       <Captions timeline={T} />
       {guides ? <div style={{position: 'absolute', inset: `${SAFE.top - 15}px ${SAFE.right}px ${SAFE.bottom}px ${SAFE.left}px`, border: '4px dashed cyan'}} /> : null}
@@ -235,8 +235,8 @@ export const Kejar: React.FC<{guides: boolean; range?: [number, number]}> = ({gu
   );
 };
 
-/** Menu board + the eight dishes only. Rendered muted: text over the food, no song or effects. */
+/** Menu board + the eight dishes only. Rendered muted: just the dish names over the food. */
 export const MENU_RANGE: [number, number] = [seg('menu').from, seg('d8').end];
 export const KejarMenu: React.FC<{guides: boolean}> = ({guides}) => (
-  <Sequence from={-MENU_RANGE[0]}><Kejar guides={guides} range={MENU_RANGE} /></Sequence>
+  <Sequence from={-MENU_RANGE[0]}><Kejar guides={guides} range={MENU_RANGE} namesOnly /></Sequence>
 );

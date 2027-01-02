@@ -21,7 +21,7 @@ python3 scripts/track_labels.py kejar                          # food pointers f
 npm run render:kejar
 ```
 
-Menu-only version, text and no sound: `npm run render:menu` → `renders/nasi-pakman-menu.mp4`.
+Menu-only version, dish names and no sound: `npm run render:menu` → `renders/nasi-pakman-menu.mp4`.
 
 `scripts/make_music.py` generates the music loop. Label tracking also needs `opencv-python-headless`.
 
